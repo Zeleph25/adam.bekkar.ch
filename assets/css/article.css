@@ -21,9 +21,9 @@ html { scroll-padding-top: 1.5rem; }
 
 /* ---------- Title block ---------- */
 
-.paper-head { padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3.5rem); }
+.article-head { padding-block: clamp(1.5rem, 5vw, 3.5rem) clamp(2rem, 5vw, 3.5rem); }
 
-.paper-head h1 {
+.article-head h1 {
     max-width: 19em;
     font-size: clamp(2.1rem, 5.2vw, 3.6rem);
     font-weight: 800;
@@ -31,22 +31,22 @@ html { scroll-padding-top: 1.5rem; }
     letter-spacing: -0.035em;
 }
 
-.paper-head .author {
+.article-head .author {
     margin-top: 1.6rem;
     font-size: 1.25rem;
     font-weight: 700;
 }
 
-.paper-head .affil,
-.paper-head .date { color: var(--muted); }
+.article-head .affil,
+.article-head .date { color: var(--muted); }
 
-.paper-head .links { margin-top: 1.4rem; }
+.article-head .links { margin-top: 1.4rem; }
 
 .print-only { display: none; }
 
 /* ---------- Contents beside the text ---------- */
 
-.paper-layout {
+.article-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     row-gap: 2rem;
@@ -71,7 +71,7 @@ html { scroll-padding-top: 1.5rem; }
 .toc a:hover { color: var(--link); text-decoration: underline; }
 
 @media (min-width: 68rem) {
-    .paper-layout {
+    .article-layout {
         grid-template-columns: var(--label) minmax(0, 43rem);
         column-gap: clamp(2rem, 5vw, 4.5rem);
     }
@@ -284,14 +284,14 @@ html { scroll-padding-top: 1.5rem; }
     html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     body { font-size: 10.5pt; }
     .wrap { max-width: none; padding: 0; }
-    .bar, .toc, .paper-head .links, .foot { display: none; }
+    .bar, .toc, .article-head .links, .foot { display: none; }
     .print-only { display: block; }
 
-    .paper-head { padding-block: 0 1.4rem; }
-    .paper-head h1 { max-width: none; font-size: 25pt; }
-    .paper-head .author { margin-top: 1rem; font-size: 12pt; }
+    .article-head { padding-block: 0 1.4rem; }
+    .article-head h1 { max-width: none; font-size: 25pt; }
+    .article-head .author { margin-top: 1rem; font-size: 12pt; }
 
-    .paper-layout { display: block; }
+    .article-layout { display: block; }
 
     .prose {
         max-width: none;
