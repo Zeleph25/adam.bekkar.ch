@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting brain age from MRI-derived features</title>
+<meta name="description" content="A course project at ETH Zurich: predicting age from brain MRI features on a deliberately damaged dataset. Corrupted rows, noise columns and repeat scans of the same people, found from the data before any model; 7th of 180 teams.">
+<meta name="author" content="Adam Bekkar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://adam.bekkar.ch/articles/brain-age/">
+<meta name="citation_title" content="Predicting brain age from MRI-derived features">
+<meta name="citation_author" content="Bekkar, Adam">
+<meta name="citation_publication_date" content="2026/11/30">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Predicting brain age from MRI-derived features">
+<meta property="og:description" content="A course project at ETH Zurich: predicting age from brain MRI features on a deliberately damaged dataset. Corrupted rows, noise columns and repeat scans of the same people, found from the data before any model; 7th of 180 teams.">
+<meta property="og:url" content="https://adam.bekkar.ch/articles/brain-age/">
+<meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Adam Bekkar">
+<meta property="article:published_time" content="2026-11-30">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/img/favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#article">Skip to the article</a>
+
+<div class="wrap">
+
+  <nav class="bar" aria-label="Site">
+    <a class="home" href="../../">Adam Bekkar</a>
+    <ul class="bar-links">
+      <li><a href="../../#articles">Articles</a></li>
+      <li><a href="../../#research">Research</a></li>
+      <li><a href="../../#projects">Projects</a></li>
+      <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
+    </ul>
+    <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+
+  <header class="article-head">
+    <h1>Predicting brain age from MRI-derived features</h1>
+    <p class="author">Adam Bekkar</p>
+    <p class="affil">Course project, Advanced Machine Learning, ETH Zurich</p>
+    <p class="affil">MSc student in Computer Science at ETH Zurich</p>
+    <p class="date"><time datetime="2026-11">November 2026</time></p>
+    <p class="affil print-only">adam.bekkar.ch/articles/brain-age</p>
+  </header>
+
+  <div class="article-layout">
+
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#s1">1. The task</a></li>
+        <li><a href="#s2">2. What the data were hiding</a></li>
+        <li><a href="#s3">3. The pipeline</a></li>
+        <li><a href="#s4">4. Result</a></li>
+        <li><a href="#s5">5. What I took from it</a></li>
+        <li><a href="#acknowledgments">Acknowledgments</a></li>
+      </ol>
+    </nav>
+
+    <main class="prose" id="article">
+<div class="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>The first project of the Advanced Machine Learning course at ETH Zurich asks for a regressor that predicts a person's age from 832 features derived from brain MRI scans, with 1,212 labelled scans for training and 776 to predict. The data are deliberately damaged: injected noise columns, missing values, corrupted rows. Our team of three placed 7th of 180 teams. The model at the end is two pretrained TabPFN regressors averaged; almost everything that moved the score happened before it, in finding which rows, which columns and which scans could be trusted, and in one observation about the data that no model would have made on its own: many people had been scanned more than once.</p>
+</div>
+
+<h2 id="s1">1. The task</h2>
+<p>Brain age is the age a model predicts for a person from their brain, and the gap between predicted and actual age is studied as a marker of how a brain is ageing. In the course's version, each scan is already reduced to FreeSurfer measurements (volumes, surface areas and thicknesses of brain regions), so the problem is tabular regression scored by R&sup2; on a hidden test set. The organisers make it harder on purpose: some columns are pure noise, some cells are missing, and some training rows are not real scans.</p>
+
+<h2 id="s2">2. What the data were hiding</h2>
+<p><strong>Corrupted rows.</strong> Fifty training rows have every uninformative column sitting exactly at that column's median. After mapping each column to a normal distribution, the typical absolute value of such a row is tiny, below 0.30, while every real row is above 0.58. The gap is wide enough that no threshold tuning is needed, and no test row looks like that, so they are simply dropped.</p>
+<p><strong>Noise columns.</strong> Real anatomy is correlated with itself: the left and right hemispheres, the volume and the area of one region. The injected noise columns correlate with nothing. Keeping only the columns whose strongest rank correlation with some other column exceeds 0.15 separates the two cleanly (the noise tops out near 0.12), without looking at the ages at all.</p>
+<p><strong>Repeat scans.</strong> This was the observation that mattered most. Once the main population-wide directions are removed from the features (the first twelve principal components), the scans of one person remain strongly correlated with each other and with nobody else. Grouping rows whose residual profiles correlate above 0.5 recovers the people who were scanned more than once, including pairs where one scan is in the training set and the other in the test set.</p>
+
+<h2 id="s3">3. The pipeline</h2>
+<ol>
+<li><strong>Clean</strong>: drop the corrupted rows; keep the correlated columns.</li>
+<li><strong>Normalise and impute</strong>: map every column to a normal distribution by its ranks, then fill missing values by iterative imputation with a Bayesian ridge regressor. None of this uses the ages, so it is fitted on all scans, training and test together.</li>
+<li><strong>Predict</strong>: average two pretrained TabPFN regressors, versions 2 and 3.5. TabPFN is a transformer pre-trained on synthetic tables that predicts for a new table in a forward pass, without training on it; at roughly a thousand rows it was stronger than every gradient-boosted or kernel model we tried.</li>
+<li><strong>Use the repeat scans</strong>: when a test scan has a labelled scan of the same person, its age is that person's known age plus the age gap between the two scans. The gap is itself predicted by the same TabPFN models, trained on pairs of labelled scans of one person to map their feature difference to their age difference. For those rows the final prediction is 0.8 times this estimate plus 0.2 times TabPFN v3.5.</li>
+</ol>
+<p>Every choice was made on cross-validation over the clean training rows, with the scans of one person always kept in the same fold, before it was tried on the public part of the leaderboard.</p>
+
+<h2 id="s4">4. Result</h2>
+<p>7th of 180 teams in the course. In cross-validation, the rows with a labelled scan-mate are predicted almost exactly (R&sup2; around 0.95), while the rows without one sit around 0.6: the score is the sum of a solved subproblem and a hard one.</p>
+
+<h2 id="s5">5. What I took from it</h2>
+<p>On small medical tables, the work is in the data. The three findings that carried the result (the corrupted rows, the noise columns, the repeat scans) are each a structural fact about the dataset, found by looking at correlations, not by tuning a model; and each one is the kind of thing real clinical data also contain, without anyone having put them there on purpose. The repeat-scan finding also cuts the other way: in a real study, the same person in training and test is leakage, and the first thing to check.</p>
+
+<h2 id="acknowledgments">Acknowledgments</h2>
+<p>A team project with Leon Petrinos and Mateo, for the Advanced Machine Learning course at ETH Zurich, autumn 2026. The code stays within the course.</p>
+
+    </main>
+
+  </div>
+
+  <footer class="foot">
+    <p>Adam Bekkar, November 2026. <a href="../../">Back to the home page</a></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

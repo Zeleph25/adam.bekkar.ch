@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Adam Bekkar</title>
-<meta name="description" content="Adam Bekkar, MSc student in Computer Science at ETH Zürich. Research, projects and CV.">
+<meta name="description" content="Adam Bekkar, MSc student in Computer Science at ETH Zürich, working on AI and security. Articles, research, projects and CV.">
 <meta name="author" content="Adam Bekkar">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://adam.bekkar.ch/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adam Bekkar">
-<meta property="og:description" content="MSc student in Computer Science at ETH Zürich. Research, projects and CV.">
+<meta property="og:description" content="MSc student in Computer Science at ETH Zürich, working on AI and security. Articles, research, projects and CV.">
 <meta property="og:url" content="https://adam.bekkar.ch/">
 <meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -35,12 +35,13 @@
 
   <nav class="bar" aria-label="Site">
     <ul class="bar-links">
+      <li><a href="#articles">Articles</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#research">Research</a></li>
       <li><a href="#teaching">Teaching</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#leadership">Leadership</a></li>
-      <!-- <li><a href="adam-bekkar-cv.pdf">CV</a></li> -->
+      <li><a href="adam-bekkar-cv.pdf">CV</a></li>
     </ul>
     <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
   </nav>
@@ -50,10 +51,10 @@
     <div class="intro-text">
       <h1>Adam Bekkar</h1>
       <p class="role">MSc student in Computer Science at ETH Zürich</p>
-      <p class="bio">I'm interested in two sides of computing: the design of computer systems, from architecture to distributed computing, and the mathematical foundations of AI, including machine learning, probabilistic models, and optimization.</p>
+      <p class="bio">I'm interested in AI and in security, and in the line where they meet. On one side, the mathematical foundations of machine learning and the systems that let agents act on real data; on the other, information security, cryptography and the formal verification of the systems that enforce it. What I would like to explore is that line: the controls that make AI agents trustworthy.</p>
       <ul class="links">
         <li><a href="mailto:abekkar@student.ethz.ch">abekkar@student.ethz.ch</a></li>
-        <!-- <li><a href="adam-bekkar-cv.pdf">CV</a></li> -->
+        <li><a href="adam-bekkar-cv.pdf">CV</a></li>
         <li><a href="https://github.com/Zeleph25/" target="_blank" rel="noopener noreferrer">GitHub</a></li>
         <li><a href="https://www.linkedin.com/in/adam-bekkar/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
       </ul>
@@ -67,6 +68,58 @@
   </header>
 
   <main id="main">
+
+    <section class="section" id="articles" aria-labelledby="articles-h">
+      <h2 id="articles-h">Articles</h2>
+      <div class="body">
+        <article class="entry">
+          <h3><a href="articles/penstock/">Penstock: a policy and approval gateway between AI agents and PostgreSQL</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="text">Why an agent on a production database needs a control on the wire rather than in the prompt; how a write is rehearsed, previewed and approved before anything is committed; and what has been proved about it.</p>
+          <ul class="links">
+            <li><a href="articles/penstock/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="articles/mitral-valve/">Segmenting the mitral valve in echocardiography videos</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="text">A two-stage network trained from scratch on 195 labelled frames: find the valve once per video, then segment it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set.</p>
+          <ul class="links">
+            <li><a href="articles/mitral-valve/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="articles/brain-age/">Predicting brain age from MRI-derived features</a></h3>
+          <span class="when">Nov 2026</span>
+          <p class="text">A team project that placed 7th of 180 teams, carried by three facts found in the data before any model: corrupted rows, noise columns, and people scanned more than once.</p>
+          <ul class="links">
+            <li><a href="articles/brain-age/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="articles/vnet/">vNet: a centrally enforced overlay network for on-site programming contests</a></h3>
+          <span class="when">Nov 2026</span>
+          <p class="text">An overlay network that gives every contestant machine exactly the connectivity the rules allow, enforced on machines the organizers control, with its design, implementation and measurements.</p>
+          <ul class="links">
+            <li><a href="articles/vnet/">Read</a></li>
+            <li><a href="articles/vnet/bekkar-vnet-2026.pdf">PDF</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="articles/numalloc-cxl/">NUMAlloc evaluation on CXL-enabled hardware</a></h3>
+          <span class="when">Aug 2026</span>
+          <p class="text">A NUMA-aware allocator measured against jemalloc, tcmalloc, mimalloc and glibc on CXL hardware: four bugs found and fixed, and a CXL-aware design proposed.</p>
+          <ul class="links">
+            <li><a href="articles/numalloc-cxl/">Read</a></li>
+            <li><a href="articles/numalloc-cxl/bekkar-numalloc-cxl-2026.pdf">PDF</a></li>
+          </ul>
+        </article>
+      </div>
+    </section>
 
     <section class="section" id="education" aria-labelledby="education-h">
       <h2 id="education-h">Education</h2>
@@ -121,6 +174,13 @@
             <li><a href="articles/vnet/">Article</a></li>
             <li><a href="articles/vnet/bekkar-vnet-2026.pdf">PDF</a></li>
           </ul>
+          <figure class="photo tall">
+            <picture>
+              <source type="image/webp" srcset="assets/img/photos/hc2-2026-contestants-800.webp 800w, assets/img/photos/hc2-2026-contestants-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
+              <img src="assets/img/photos/hc2-2026-contestants-1600.jpg" srcset="assets/img/photos/hc2-2026-contestants-800.jpg 800w, assets/img/photos/hc2-2026-contestants-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Contestants at their laptops in a lecture hall, the Helvetic Coding Contest 2026 title on the screen behind them">
+            </picture>
+            <figcaption>Contestants of the Helvetic Coding Contest 2026 on the network. Photo: Raphael Di Rollo.</figcaption>
+          </figure>
         </article>
       </div>
     </section>
@@ -139,6 +199,15 @@
     <section class="section" id="projects" aria-labelledby="projects-h">
       <h2 id="projects-h">Projects</h2>
       <div class="body">
+        <article class="entry">
+          <h3><a href="articles/penstock/">Penstock</a> <span>A policy and approval gateway between AI agents and PostgreSQL</span></h3>
+          <span class="when">Aug 2026 &ndash; present</span>
+          <p class="text">A proxy that speaks PostgreSQL's own protocol and an MCP server, written in Go. Every statement is decided from its meaning against a policy; writes are rehearsed in an uncommitted transaction and committed only once a person approves the exact rows that would change; every decision goes to a tamper-evident audit log. The approval protocol and the journal are checked in Tamarin, the held-write path in TLA+.</p>
+          <ul class="links">
+            <li><a href="articles/penstock/">Article</a></li>
+          </ul>
+        </article>
+
         <article class="entry">
           <h3>S4S&#8209;Connect <span>Students 4 Students</span></h3>
           <p class="text">App used by 1,000+ new students each year during the S4S integration week at EPFL.</p>
@@ -164,6 +233,13 @@
           <h3>President <span>Students 4 Students</span></h3>
           <span class="when">Oct 2025 &ndash; Oct 2026</span>
           <p class="text">Led Students 4 Students (S4S), the student association that runs EPFL's integration week for 1,000+ incoming first-year students, with classes and workshops held before the semester starts. Managed a core organizing team of 20 and coordinated 100+ volunteer staff to deliver the event.</p>
+          <figure class="photo">
+            <picture>
+              <source type="image/webp" srcset="assets/img/photos/s4s-week-2025-800.webp 800w, assets/img/photos/s4s-week-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
+              <img src="assets/img/photos/s4s-week-2025-1600.jpg" srcset="assets/img/photos/s4s-week-2025-800.jpg 800w, assets/img/photos/s4s-week-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1600" height="1200" loading="lazy" decoding="async" alt="A full lecture hall of first-year students at EPFL during the S4S integration week">
+            </picture>
+            <figcaption>The opening of the S4S week at EPFL, August 2025.</figcaption>
+          </figure>
         </article>
 
         <article class="entry">
@@ -176,6 +252,32 @@
           <h3>Head of IT <span>Polympiads</span></h3>
           <span class="when">Sep 2025 &ndash; Aug 2026</span>
           <p class="text">Built and maintained the distributed virtual network used for HC2 and Prologin, each hosting 300+ participants at EPFL.</p>
+          <figure class="photo tall">
+            <picture>
+              <source type="image/webp" srcset="assets/img/photos/hc2-2026-talk-800.webp 800w, assets/img/photos/hc2-2026-talk-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
+              <img src="assets/img/photos/hc2-2026-talk-1600.jpg" srcset="assets/img/photos/hc2-2026-talk-800.jpg 800w, assets/img/photos/hc2-2026-talk-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar speaking with a microphone in a lecture hall at the Helvetic Coding Contest 2026">
+            </picture>
+            <figcaption>At the Helvetic Coding Contest 2026. Photo: Raphael Di Rollo.</figcaption>
+          </figure>
+        </article>
+
+        <article class="entry">
+          <h3>Organizer <span>Integration Bee</span></h3>
+          <span class="when">2025 &ndash; present</span>
+          <p class="text">Organized the 2025 Integration Bee at EPFL and the first joint EPFL&ndash;ETH edition in 2026; preparing the 2027 edition with the ETH organizing team.</p>
+          <figure class="photo tall">
+            <picture>
+              <source type="image/webp" srcset="assets/img/photos/integration-bee-2026-800.webp 800w, assets/img/photos/integration-bee-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
+              <img src="assets/img/photos/integration-bee-2026-1600.jpg" srcset="assets/img/photos/integration-bee-2026-800.jpg 800w, assets/img/photos/integration-bee-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="898" height="1600" loading="lazy" decoding="async" alt="A contestant writing an integral on a blackboard at the Integration Bee">
+            </picture>
+            <figcaption>The Integration Bee, 2026.</figcaption>
+          </figure>
+        </article>
+
+        <article class="entry">
+          <h3>Organizer <span>Math&amp;Maroc</span></h3>
+          <span class="when">ongoing</span>
+          <p class="text">Designing and organizing an informatics competition in a new format in Morocco, with the Math&amp;Maroc association.</p>
         </article>
 
         <article class="entry">

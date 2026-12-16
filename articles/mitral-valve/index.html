@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Segmenting the mitral valve in echocardiography videos</title>
+<meta name="description" content="A course project at ETH Zurich: a two-stage network, trained from scratch on 195 labelled frames, that finds the mitral valve once per video and segments it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set.">
+<meta name="author" content="Adam Bekkar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://adam.bekkar.ch/articles/mitral-valve/">
+<meta name="citation_title" content="Segmenting the mitral valve in echocardiography videos">
+<meta name="citation_author" content="Bekkar, Adam">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Segmenting the mitral valve in echocardiography videos">
+<meta property="og:description" content="A course project at ETH Zurich: a two-stage network, trained from scratch on 195 labelled frames, that finds the mitral valve once per video and segments it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set.">
+<meta property="og:url" content="https://adam.bekkar.ch/articles/mitral-valve/">
+<meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Adam Bekkar">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/img/favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#article">Skip to the article</a>
+
+<div class="wrap">
+
+  <nav class="bar" aria-label="Site">
+    <a class="home" href="../../">Adam Bekkar</a>
+    <ul class="bar-links">
+      <li><a href="../../#articles">Articles</a></li>
+      <li><a href="../../#research">Research</a></li>
+      <li><a href="../../#projects">Projects</a></li>
+      <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
+    </ul>
+    <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+
+  <header class="article-head">
+    <h1>Segmenting the mitral valve in echocardiography videos</h1>
+    <p class="author">Adam Bekkar</p>
+    <p class="affil">Course project, Advanced Machine Learning, ETH Zurich</p>
+    <p class="affil">MSc student in Computer Science at ETH Zurich</p>
+    <p class="date"><time datetime="2026-12">December 2026</time></p>
+    <p class="affil print-only">adam.bekkar.ch/articles/mitral-valve</p>
+  </header>
+
+  <div class="article-layout">
+
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#s1">1. The task</a></li>
+        <li><a href="#s2">2. Why not segment the whole frame</a></li>
+        <li><a href="#s3">3. Two stages</a></li>
+        <li><a href="#s4">4. Training on 195 frames</a></li>
+        <li><a href="#s5">5. What the data said</a></li>
+        <li><a href="#s6">6. Result</a></li>
+        <li><a href="#s7">7. Limits</a></li>
+      </ol>
+    </nav>
+
+    <main class="prose" id="article">
+<div class="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>The second project of the Advanced Machine Learning course at ETH Zurich asks for a segmentation of the mitral valve in every frame of 20 echocardiography videos, scored by the median Jaccard index (intersection over union) against expert labels. The training data are 65 videos in which only three frames each are annotated, 19 of them by experts. I built a two-stage model from scratch, with no pretrained weights: a first network finds the region of the valve once per video, a second segments that region at native resolution from three consecutive frames. It reaches a median IoU of 0.569 in cross-validation and 0.571 on the held-out test set, against 0.548 for a full-frame U-Net trained on the same data.</p>
+</div>
+
+<h2 id="s1">1. The task</h2>
+<p>The mitral valve separates the left atrium from the left ventricle; its two leaflets open and close with every heartbeat. Segmenting it in ultrasound video is a step toward measuring how it moves, and it is hard: the leaflets are thin, faint, and move fast, the images are speckled, and the valve covers about one percent of the frame. Each training video comes with a bounding box around the valve and masks on three of its roughly one hundred frames, drawn by experts on 19 videos and by non-experts on the others. The test score counts expert labels only.</p>
+
+<h2 id="s2">2. Why not segment the whole frame</h2>
+<p>A full-frame network has two ceilings. <strong>Resolution</strong>: resizing a 600&times;800 frame to 256&times;256 throws away most of the leaflet before the network sees it, and the predicted mask, upsampled back, can never be sharper than the 256 grid. <strong>Motion</strong>: a single frame is ambiguous where a leaflet touches the annulus or a papillary muscle; the frames before and after resolve it. The design attacks both.</p>
+
+<h2 id="s3">3. Two stages</h2>
+<p><strong>Stage 1, where the valve is.</strong> A small U-Net looks at whole frames at 192&times;192 and outputs a heat map of the valve. Because the valve's region is a property of the video rather than of a frame, the maps of 48 frames are averaged, the largest blob becomes the box, and 20% margin is added. Trained on every frame (the box holds for all of them), this stage turned out to be solved: from the third epoch the crops contain 100% of the valve pixels of every held-out video.</p>
+<p><strong>Stage 2, the valve itself.</strong> The box is cropped at native resolution, so the valve goes from about 30 pixels wide to about 200 in the network's input, and the network sees the frames <em>t</em>&minus;1, <em>t</em> and <em>t</em>+1 as three channels. It is a residual U-Net with squeeze-and-excitation blocks, attention gates on the skip connections and spatial dropout at the deepest levels, about 8 million parameters, trained from random initialisation.</p>
+<p><strong>Inference</strong> ensembles the models of the four cross-validation folds, blends probabilities across neighbouring frames, removes small components, and uses a threshold chosen on out-of-fold predictions.</p>
+
+<h2 id="s4">4. Training on 195 frames</h2>
+<p>With so few labels, most of the work is in not overfitting. The loss is soft Dice plus binary cross-entropy (Dice tracks the metric, cross-entropy keeps early gradients healthy); the optimiser is AdamW with warm-up and a cosine schedule; an exponential moving average of the weights is evaluated every epoch and the best epoch is kept, which removes the epoch-to-epoch jitter one would otherwise select on. The augmentation is ultrasound-specific and written from scratch: joint affine warps without flips, gamma and contrast, a smooth gain field, speckle and Gaussian noise, blur, and jitter of the stage-1 box so that the second stage tolerates imperfect crops. Expert frames are sampled twice as often as non-expert ones. Validation is four folds over the 19 expert videos only, with every fold training both stages and being scored through exactly the code path used at test time.</p>
+
+<h2 id="s5">5. What the data said</h2>
+<ul>
+<li><strong>Stage 1 needs no more work.</strong> Scoring the same valve models with the true boxes instead of predicted ones is no better on any fold.</li>
+<li><strong>Test-time scale augmentation hurts</strong> on all four folds: the model is scale-sensitive, and enlarged inputs are off-distribution. It is off.</li>
+<li><strong>Temporal blending is a small plus</strong>, flat on most folds; it stays.</li>
+<li><strong>The non-expert videos help</strong>: without them the mean drops by 0.05 and one frame is missed entirely.</li>
+<li><strong>Self-training did not pay off</strong>: adding the model's own confident predictions on unlabelled frames and fine-tuning lowered the median by 0.04, because the pseudo-labels carry the model's structural errors.</li>
+<li><strong>Where the remaining error is</strong>: looking at the held-out overlays, the leaflets are found and traced; the losses are a faint second leaflet missed in a few frames, and bright annulus tissue absorbed at the leaflet base. That is a problem of representation, not of inference.</li>
+</ul>
+
+<h2 id="s6">6. Result</h2>
+<p>The four-fold ensemble scored a median IoU of 0.571 on the held-out test set, where cross-validation predicted 0.569 per frame and 0.557 per video, against 0.548 for a single full-frame U-Net. Before the course ruled out pretrained weights, an ImageNet-initialised encoder had been tried in the same cross-validation and gained about 0.05; it was never submitted and was removed from the code. It is still the useful finding: with 57 expert frames, the quality of the representation, not the architecture, is the bottleneck, and in-domain self-supervised pre-training on the unlabelled frames of the provided videos is the legitimate way to buy it back.</p>
+
+<h2 id="s7">7. Limits</h2>
+<p>Nineteen expert videos make a noisy validation set: the fold scores range from 0.52 to 0.61, and differences of a few hundredths between variants are within that noise. The model has only seen this dataset's machines and annotators. No mask was ever drawn by hand at any stage.</p>
+
+    </main>
+
+  </div>
+
+  <footer class="foot">
+    <p>Adam Bekkar, December 2026. <a href="../../">Back to the home page</a></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penstock: a policy and approval gateway between AI agents and PostgreSQL</title>
+<meta name="description" content="Penstock sits on the wire between AI agents and PostgreSQL. It decides every statement from its meaning, rehearses writes and holds them until a person approves the exact rows that would change, and records every decision in a tamper-evident log. What it does, why, and what has been proved about it.">
+<meta name="author" content="Adam Bekkar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://adam.bekkar.ch/articles/penstock/">
+<meta name="citation_title" content="Penstock: a policy and approval gateway between AI agents and PostgreSQL">
+<meta name="citation_author" content="Bekkar, Adam">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Penstock: a policy and approval gateway between AI agents and PostgreSQL">
+<meta property="og:description" content="A gateway on the wire between AI agents and PostgreSQL: every statement decided from its meaning, every write rehearsed and approved by a person before it is committed, every decision in a tamper-evident log.">
+<meta property="og:url" content="https://adam.bekkar.ch/articles/penstock/">
+<meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Adam Bekkar">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/img/favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#article">Skip to the article</a>
+
+<div class="wrap">
+
+  <nav class="bar" aria-label="Site">
+    <a class="home" href="../../">Adam Bekkar</a>
+    <ul class="bar-links">
+      <li><a href="../../#articles">Articles</a></li>
+      <li><a href="../../#research">Research</a></li>
+      <li><a href="../../#projects">Projects</a></li>
+      <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
+    </ul>
+    <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+
+  <header class="article-head">
+    <h1>Penstock: a policy and approval gateway between AI agents and PostgreSQL</h1>
+    <p class="author">Adam Bekkar</p>
+    <p class="affil">MSc student in Computer Science at ETH Zurich</p>
+    <p class="date"><time datetime="2026-12">August to December 2026</time></p>
+    <p class="affil print-only">adam.bekkar.ch/articles/penstock</p>
+  </header>
+
+  <div class="article-layout">
+
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#s1">1. The problem</a></li>
+        <li><a href="#s2">2. What Penstock does</a></li>
+        <li><a href="#s3">3. What is verified</a></li>
+        <li><a href="#s4">4. Open questions</a></li>
+        <li><a href="#s5">5. Status</a></li>
+        <li><a href="#availability">Availability</a></li>
+      </ol>
+    </nav>
+
+    <main class="prose" id="article">
+<div class="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>AI agents are becoming database clients, and the usual security model, a human user with a role, does not describe them: an agent acts with a user's privileges but decides on its own what to send, and it can be steered by the data it reads. Penstock is a small server on the wire between agents and PostgreSQL. It speaks the database's own protocol, so the agent and the application see an ordinary database. Every statement is parsed with PostgreSQL's grammar, decided against a policy from its meaning and the catalogue, and recorded in a tamper-evident log before it is forwarded. Reads are bounded by denials that follow the data through views, joins and inheritance. Writes are rehearsed: the exact rows that would change are captured before anything is committed, a person the agent cannot reach approves that exact effect on a separate channel, and only an identical effect is committed.</p>
+<p>The project is written in Go, with about 43,000 lines of code and 74,000 lines of tests run on PostgreSQL 15 to 18. Its approval protocol and audit journal are modelled and checked in Tamarin, the held-write path in TLA<sup>+</sup>, and the policy decision is being restated in Lean with differential testing against the implementation. This article explains the problem, what the system does, the problems hidden in the word <em>exact</em>, and what has been shown so far.</p>
+</div>
+
+<h2 id="s1">1. The problem</h2>
+<p>Three things changed in 2025 and 2026. Agents became reliable enough to be given tasks rather than questions. The Model Context Protocol made it easy to connect an agent to any system, including a database, in an afternoon. And the people who run those systems found that their security model does not describe an agent at all: it acts on a user's behalf, with the user's privileges, but decides on its own what to send, and it can be talked into sending something else by the data it reads.</p>
+<p>The consequences are concrete. An agent with write access deletes the wrong rows because a ticket was ambiguous. An agent with read access is steered, through text in the data, into reading columns it was never meant to see. An agent is approved to make one change and makes a slightly different one, because the approval was a sentence in a chat and the change was SQL. In every case the database did what it was asked, the logs show a valid session, and the only record of intent is a conversation transcript.</p>
+<p>The existing answers sit at the wrong layer. Prompt-level guardrails ask the model to behave; they are advice, not enforcement. Role-based permissions are coarse (a table, not a column; a user, not a task) and say nothing about which rows a statement will change. Read-only replicas remove the risk by removing the capability. Query-rewriting tools understand SQL as text, which PostgreSQL does not.</p>
+<p>My position is that the control belongs on the wire, between the agent and the database, where it can see the statement the database will actually run, read it the way the database reads it, and hold it when it matters.</p>
+
+<h2 id="s2">2. What Penstock does</h2>
+<p><strong>Reads: a policy that follows the data.</strong> A policy names what the agent may not see: tables, columns, schemas, the database's own catalogue where it leaks structure. Penstock parses each statement with PostgreSQL's grammar and resolves every name against the live catalogue, so a denied column stays denied when it is reached through a view, a join, a common table expression, a function, a star expansion, a renamed alias or an inheritance child. Twenty-seven rules cover the cases the grammar allows; a denial closure computes what else must be denied for a denial to mean anything; and the gate refuses anything the analysis cannot see into rather than guessing. The decision is made from meaning, not text, which is why rewriting the query does not change the answer.</p>
+
+<p><strong>Writes: the dry run.</strong> A write is never forwarded as it arrives. Penstock first rehearses it: the statement runs inside a transaction that Penstock controls and that is not committed on its own, and the exact row operations the database performed for it are captured from the database's own change stream, not estimated from the statement. From that capture Penstock builds two things: a preview for a person (which tables, how many rows inserted, updated and deleted, and the rows themselves) and a digest of the exact effect. The write is then held. A named person, on a channel the agent cannot reach, sees the preview and approves or refuses that exact effect. On approval, the rehearsed transaction is committed only if its effect still equals the approved digest; otherwise, and on refusal or expiry, it is rolled back and nothing has happened. Figure 1 shows the sequence.</p>
+
+<figure id="fig1">
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Figure 1">
+<svg class="fig" viewBox="0 0 760 580" role="img" aria-labelledby="fig1-title fig1-desc" font-size="12">
+  <title id="fig1-title">A held write, from the agent's statement to its answer</title>
+  <desc id="fig1-desc">Four lifelines: Agent, Penstock, PostgreSQL and Approver. The agent sends a write; Penstock parses and decides it, runs it inside an uncommitted transaction, receives the exact row operations, builds a preview and a digest, tells the agent only tables and counts, sends the preview to the approver on a separate channel; the approver approves or refuses; Penstock records the approval, checks the effect still equals the digest, commits or rolls back, records the outcome, and only then answers the agent.</desc>
+  <defs>
+    <marker id="pk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-tip"/></marker>
+  </defs>
+  <g>
+    <rect class="f-box f-main" x="40" y="14" width="100" height="36"/><text class="f-ink" x="90" y="37" text-anchor="middle" font-weight="700">Agent</text>
+    <rect class="f-box f-main" x="215" y="14" width="110" height="36"/><text class="f-ink" x="270" y="37" text-anchor="middle" font-weight="700">Penstock</text>
+    <rect class="f-box f-main" x="410" y="14" width="120" height="36"/><text class="f-ink" x="470" y="37" text-anchor="middle" font-weight="700">PostgreSQL</text>
+    <rect class="f-box f-main" x="605" y="14" width="110" height="36"/><text class="f-ink" x="660" y="37" text-anchor="middle" font-weight="700">Approver</text>
+  </g>
+  <g class="f-life">
+    <line x1="90" y1="50" x2="90" y2="540"/><line x1="270" y1="50" x2="270" y2="540"/><line x1="470" y1="50" x2="470" y2="540"/><line x1="660" y1="50" x2="660" y2="540"/>
+  </g>
+  <g class="f-msg" marker-end="url(#pk-arr)">
+    <line x1="90" y1="80" x2="268" y2="80"/>
+    <line x1="270" y1="150" x2="468" y2="150"/>
+    <line x1="470" y1="180" x2="272" y2="180"/>
+    <line x1="270" y1="250" x2="92" y2="250"/>
+    <line x1="270" y1="282" x2="658" y2="282"/>
+    <line x1="660" y1="354" x2="272" y2="354"/>
+    <line x1="270" y1="426" x2="468" y2="426"/>
+    <line x1="470" y1="454" x2="272" y2="454"/>
+    <line x1="270" y1="522" x2="92" y2="522"/>
+  </g>
+  <g class="f-lbl f-ink" text-anchor="middle">
+    <text x="180" y="75">write statement</text>
+    <text x="370" y="145">run inside a controlled transaction, not committed</text>
+    <text x="370" y="175">the exact row operations, from the change stream</text>
+    <text x="180" y="245">held: tables and counts only</text>
+    <text x="465" y="277">preview and digest, on the approver's own channel</text>
+    <text x="465" y="349">approve this exact effect, or refuse</text>
+    <text x="370" y="421">commit if equal, roll back otherwise</text>
+    <text x="370" y="449">outcome</text>
+    <text x="180" y="517">committed with its counts, or refused with one sentence</text>
+  </g>
+  <g>
+    <rect class="f-box" x="150" y="96" width="240" height="30"/><text class="f-ink" x="270" y="115" text-anchor="middle" font-size="11.5">parse, resolve names, decide: a write</text>
+    <rect class="f-box" x="150" y="198" width="240" height="30"/><text class="f-ink" x="270" y="217" text-anchor="middle" font-size="11.5">build the preview and the digest; hold</text>
+    <rect class="f-box" x="560" y="302" width="200" height="30"/><text class="f-ink" x="660" y="321" text-anchor="middle" font-size="11.5">a person reads the rows and decides</text>
+    <rect class="f-box" x="130" y="372" width="280" height="30"/><text class="f-ink" x="270" y="391" text-anchor="middle" font-size="11.5">record the approval; check the effect equals the digest</text>
+    <rect class="f-box" x="130" y="474" width="280" height="30"/><text class="f-ink" x="270" y="493" text-anchor="middle" font-size="11.5">record the outcome before the agent is answered</text>
+  </g>
+  <text class="f-quiet" x="380" y="566" text-anchor="middle" font-size="11.5">The agent never sees the approval, the digest, the rows or the operator's diagnostics.</text>
+</svg>
+</div>
+<figcaption><em>Figure 1.</em> A held write. The approval never travels on the agent's connection, and only an effect equal to the approved one is committed.</figcaption>
+</figure>
+
+<p>The interesting problems are in the word <em>exact</em>, and most of the project's recent work has been on them.</p>
+<ul>
+<li><strong>What the rehearsal cannot show.</strong> Some effects do not appear in the change stream: rows of tables the database does not log, rows written by triggers, rules or foreign-key actions into other tables, rows under a view. A preview that omitted them would be approved on false information. Penstock refuses, before running anything, a write that reaches a table whose rows it cannot capture, and compares what the statement says it did with what the capture shows; a mismatch is refused as "no exact preview".</li>
+<li><strong>Bounds.</strong> A rehearsal of a million-row delete would cost memory and time before anyone could refuse it. The capture is bounded, by operations and by bytes; a write beyond the bound is refused with its count, never previewed partially.</li>
+<li><strong>The world moves between rehearsal and approval.</strong> Another session may change the same rows while a person reads the preview. The digest check at commit catches it: a different effect is refused and must be rehearsed again. Two held writes that overlap are safe in either approval order for the same reason.</li>
+<li><strong>Counts can lie by equality.</strong> An update that sets a column to the value it already has changes nothing in the net view and one row in the operational view. The agent is told the operations; the approver sees the net effect and the rows. Each audience gets the view it can act on.</li>
+<li><strong>What cannot be rehearsed at all</strong>, such as data-definition statements and statements with side effects outside the transaction, is refused, not approximated.</li>
+</ul>
+<p>What the agent receives is deliberately limited: table names and row counts, a short fixed sentence when refused, never the operator's diagnostics, never the preview's rows. What the operator receives is deliberately complete.</p>
+
+<p><strong>A hold's life.</strong> A hold is a small state machine, and most of the recovery work is about its last states (figure 2). A hold expires if nobody answers; it is refused or approved by a person; an approved hold commits only through the equality check; and if Penstock or the database fails between the approval and the acknowledgement of the commit, the outcome is <em>unknown</em> until it is established from the database's own transaction status at the next start or, when that cannot establish it, resolved by an operator by hand, with a record. Until then the agent concerned stays refused. There is no state in which an approved change may be applied twice, and none in which it is applied without a record.</p>
+
+<figure id="fig2">
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Figure 2">
+<svg class="fig" viewBox="0 0 760 300" role="img" aria-labelledby="fig2-title fig2-desc" font-size="12">
+  <title id="fig2-title">The states of a held write</title>
+  <desc id="fig2-desc">A write is rehearsed, then held, or refused before running when the capture cannot show its effect. A held write is refused or expires, or is approved by a person. An approved write is committed and recorded when its effect equals the digest, refused when it differs, or becomes outcome unknown on a failure before the commit is acknowledged; from there it is committed when the outcome is established from the database, or resolved by an operator with a record.</desc>
+  <defs>
+    <marker id="pk-arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-tip"/></marker>
+  </defs>
+  <g class="f-msg" marker-end="url(#pk-arr2)">
+    <line x1="140" y1="62" x2="218" y2="62"/>
+    <line x1="80" y1="84" x2="80" y2="198"/>
+    <line x1="320" y1="54" x2="478" y2="32"/>
+    <line x1="320" y1="70" x2="398" y2="112"/>
+    <line x1="510" y1="118" x2="598" y2="118"/>
+    <line x1="462" y1="96" x2="500" y2="54"/>
+    <line x1="452" y1="140" x2="450" y2="198"/>
+    <line x1="520" y1="227" x2="598" y2="227"/>
+    <path d="M 520 206 Q 700 206 700 142" fill="none"/>
+  </g>
+  <g>
+    <rect class="f-box" x="20" y="40" width="120" height="44" rx="6"/><text class="f-ink" x="80" y="67" text-anchor="middle">rehearsed</text>
+    <rect class="f-box" x="220" y="40" width="100" height="44" rx="6"/><text class="f-ink" x="270" y="67" text-anchor="middle">held</text>
+    <rect class="f-box f-main" x="480" y="8" width="150" height="44" rx="6"/><text class="f-ink" x="555" y="27" text-anchor="middle">refused:</text><text class="f-ink" x="555" y="43" text-anchor="middle">rolled back</text>
+    <rect class="f-box" x="400" y="96" width="110" height="44" rx="6"/><text class="f-ink" x="455" y="123" text-anchor="middle">approved</text>
+    <rect class="f-box f-main" x="600" y="96" width="140" height="44" rx="6"/><text class="f-ink" x="670" y="115" text-anchor="middle">committed</text><text class="f-ink" x="670" y="131" text-anchor="middle">and recorded</text>
+    <rect class="f-box" x="370" y="200" width="150" height="54" rx="6"/><text class="f-ink" x="445" y="222" text-anchor="middle">outcome unknown:</text><text class="f-ink" x="445" y="240" text-anchor="middle">the agent stays refused</text>
+    <rect class="f-box f-main" x="600" y="200" width="150" height="54" rx="6"/><text class="f-ink" x="675" y="222" text-anchor="middle">resolved by an</text><text class="f-ink" x="675" y="240" text-anchor="middle">operator, with a record</text>
+    <rect class="f-box f-main" x="20" y="200" width="200" height="54" rx="6"/><text class="f-ink" x="120" y="222" text-anchor="middle">no exact preview:</text><text class="f-ink" x="120" y="240" text-anchor="middle">refused before running</text>
+  </g>
+  <g class="f-lbl f-quiet" font-size="11">
+    <text x="180" y="54" text-anchor="middle">preview and digest</text>
+    <text x="88" y="130">the capture cannot</text><text x="88" y="144">show the effect</text>
+    <text x="336" y="62">refused by a person, or expired</text>
+    <text x="250" y="102">approved by a person</text>
+    <text x="555" y="99" text-anchor="middle">effect equals</text><text x="555" y="111" text-anchor="middle">the digest</text>
+    <text x="498" y="78">effect differs</text>
+    <text x="442" y="166" text-anchor="end">failure before the commit</text><text x="442" y="180" text-anchor="end">is acknowledged</text>
+    <text x="559" y="214" text-anchor="middle">not</text><text x="559" y="226" text-anchor="middle">established</text>
+    <text x="572" y="168">established from</text><text x="572" y="181">the database's own status</text>
+  </g>
+</svg>
+</div>
+<figcaption><em>Figure 2.</em> The states of a held write. The states with a thick border are final, and each leaves a record.</figcaption>
+</figure>
+
+<p><strong>Recovery and the audit log.</strong> A gateway that holds writes must survive its own crash without losing or duplicating an approved change. Every approval, intent and outcome is written to a durable, hash-chained journal before the corresponding step is taken; at start-up the journal is checked against the database's own transaction status, and a change whose outcome cannot be established is left blocked until an operator resolves it, by hand, with a record. A damaged or shortened journal is detected, not silently accepted.</p>
+<p><strong>Two rules that shape everything.</strong> First: <em>what Penstock cannot understand, it refuses</em>. There is no best-effort path. Second: <em>the agent never holds the approval</em>. No token, no reply, no header the agent can present grants a write; approval lives with people, on their own channel, bound to the exact effect.</p>
+
+<h2 id="s3">3. What is verified</h2>
+<p>Each mechanism is tied to a numbered <em>claim</em>, each claim to the test or proof that establishes it, and each known gap to a <em>limit</em>; the two files are part of the repository and reviewed with every change. Test suites run on PostgreSQL 15, 16, 17 and 18; fuzzers cover the wire protocol, the parser's error paths and the journal; a catalogue of hole classes records every way a guarantee has been found to fail and what closed it. I claim nothing that a test, a model or a documented limit does not carry.</p>
+<ul>
+<li><strong>The approval protocol</strong> (digest binding, one answer and one use, expiry, boot separation, agent-scoped status) and <strong>the journal</strong> (durable intent before commit, one commit per approval, operator authorisation through the socket) are modelled in Tamarin. On the current trial head, 18 protocol lemmas and 14 journal obligations are verified, and the three readmission questions that had exhausted the prover's memory were closed on split models this week.</li>
+<li><strong>The held-write path</strong> is modelled in TLA<sup>+</sup>: seven invariants hold over 53 million states in the two-session model.</li>
+<li><strong>The policy decision</strong> is being restated in Lean from the rules and the code. A differential test runs the specification as a process against the Go engine: more than 140,000 generated statements agree, with one documented difference that is a deliberate bound. Mutation tests confirm the differential tests see every one-place change tried so far.</li>
+<li><strong>The native type matrix.</strong> Every storable built-in type of PostgreSQL 15 to 18 was recorded through the change stream and run through the decoder: 9,313 of 9,313 records recognised, with the operator-only diagnostic checked on a synthetic refusal.</li>
+</ul>
+<p>What this does not establish is as important as what it does: the models prove properties of the models, under their assumptions, and the correspondence between model and code is a written argument checked by review, not a proof. Making that correspondence explicit is the goal of the Lean work.</p>
+
+<h2 id="s4">4. Open questions</h2>
+<p><strong>Can a policy on SQL be enforced from meaning, soundly, at wire speed?</strong> The relevant literature is on information-flow control for databases, view-based access control and query rewriting; the gap is enforcement on an arbitrary client's statements, without changing the schema or the client, with a closure over the catalogue. The hypothesis is that a denial closure plus a refuse-when-unseen rule gives a sound bound, and that it costs milliseconds, not round-trips.</p>
+<p><strong>What does an exact preview of a write mean, and when is it impossible?</strong> A count from the statement's command tag is not a preview; the captured row operations are. The study produced a taxonomy of statements whose effect cannot be captured exactly and the rule that they are refused; what a write <em>reaches</em> (triggers, rules, cascades) is the open end of it.</p>
+<p><strong>How far can the implementation be tied to its models?</strong> The part most like a thesis. The Lean restatement, the differential test and the mutation tests are the first step; a verified rules core for the next version, with the correspondence made explicit rather than argued, is the goal.</p>
+<p><strong>How should an agent protocol carry an approval?</strong> The MCP specification of July 2026 (stateless transport, tasks, no session identity) raises the question of what a held write looks like to an agent that may reconnect anywhere. My current answer: a held write is a task with counts only; the approval never travels on the agent's connection.</p>
+<p><strong>How is approval fatigue avoided without giving the agent a capability?</strong> By standing approvals of <em>classes of effects</em>, issued once by a person on the operator's channel and matched against each write's exact captured effect, so that only novelty is held. The first trial is where the numbers to design those classes come from.</p>
+
+<h2 id="s5">5. Status</h2>
+<p>The read path is complete and enforcing. The held-write path is built, reviewed, formally checked and independently tested on a trial head. The first release, read-only and enforcing, is planned for the second half of January 2027; the held-write path goes to trial on a test copy of a real database in February 2027, under written conditions, and to a first pilot in March. A first production version with held writes, the verified rules core and the MCP gateway is planned for mid-2027.</p>
+
+<h2 id="availability">Availability</h2>
+<p>Penstock is not yet publicly released. If you run agents against a PostgreSQL database and would like to try it on a test copy, or if you work on verification or on agent infrastructure and want to read the claims and the models, write to me at <a href="mailto:abekkar@student.ethz.ch">abekkar@student.ethz.ch</a>.</p>
+
+    </main>
+
+  </div>
+
+  <footer class="foot">
+    <p>Adam Bekkar, 16 December 2026. <a href="../../">Back to the home page</a></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

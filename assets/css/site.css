@@ -306,6 +306,30 @@ button:focus-visible {
 
 .entry > .links { margin-top: 0.35rem; }
 
+/* ---------- A photo inside an entry ---------- */
+
+.photo {
+    grid-column: 1 / -1;
+    margin: 0.9rem 0 0;
+    max-width: 34rem;
+}
+
+.photo.tall { max-width: 17rem; }
+
+.photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--panel);
+}
+
+.photo figcaption {
+    margin-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+}
+
 /* Leadership: one line of role and dates, one line of what it was. */
 .compact > * + * { margin-top: 0.75rem; }
 .compact .text { margin-top: 0; color: var(--muted); font-size: 1rem; line-height: 1.45; }
