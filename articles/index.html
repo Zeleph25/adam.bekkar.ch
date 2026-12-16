@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Articles, Adam Bekkar</title>
+<meta name="description" content="Articles by Adam Bekkar on AI, security, systems and machine learning for medicine.">
+<meta name="author" content="Adam Bekkar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://adam.bekkar.ch/articles/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Articles, Adam Bekkar">
+<meta property="og:description" content="Articles by Adam Bekkar on AI, security, systems and machine learning for medicine.">
+<meta property="og:url" content="https://adam.bekkar.ch/articles/">
+<meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/img/favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../assets/css/site.css">
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="wrap">
+
+  <nav class="bar" aria-label="Site">
+    <a class="home" href="../">Adam Bekkar</a>
+    <ul class="bar-links">
+      <li><a href="../#research">Research</a></li>
+      <li><a href="../#projects">Projects</a></li>
+      <li><a href="../adam-bekkar-cv.pdf">CV</a></li>
+    </ul>
+    <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+
+  <header class="intro intro-plain">
+    <div class="intro-text">
+      <h1>Articles</h1>
+      <p class="bio">I write up my research and engineering projects: the problem, what I built, what I measured, and what surprised me.</p>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section" aria-label="All articles">
+      <h2>6 articles</h2>
+      <div class="body">
+        <article class="entry">
+          <h3><a href="polaris/">Polaris: a Rust test bench for Interactive Consistency under a dishonest majority</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="text">One implementation of a protocol from EPFL's DCL lab, of the broadcasts it runs on and of its baseline, run in a simulator with scripted adversaries and over TCP; and the memory work that took the simulator to 2,048 nodes.</p>
+          <ul class="links">
+            <li><a href="polaris/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="penstock/">Penstock: a policy and approval gateway between AI agents and PostgreSQL</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="text">Why an agent on a production database needs a control on the wire rather than in the prompt; how a write is rehearsed, previewed and approved before anything is committed; and what has been proved about it.</p>
+          <ul class="links">
+            <li><a href="penstock/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="mitral-valve/">Segmenting the mitral valve in echocardiography videos</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="text">A two-stage network trained from scratch on 195 labelled frames: find the valve once per video, then segment it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set.</p>
+          <ul class="links">
+            <li><a href="mitral-valve/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="brain-age/">Predicting brain age from MRI-derived features</a></h3>
+          <span class="when">Nov 2026</span>
+          <p class="text">A team project that placed 7th of 180 teams, carried by three facts found in the data before any model: corrupted rows, noise columns, and people scanned more than once.</p>
+          <ul class="links">
+            <li><a href="brain-age/">Read</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="vnet/">vNet: a centrally enforced overlay network for on-site programming contests</a></h3>
+          <span class="when">Nov 2026</span>
+          <p class="text">An overlay network that gives every contestant machine exactly the connectivity the rules allow, enforced on machines the organizers control, with its design, implementation and measurements.</p>
+          <ul class="links">
+            <li><a href="vnet/">Read</a></li>
+            <li><a href="vnet/bekkar-vnet-2026.pdf">PDF</a></li>
+          </ul>
+        </article>
+
+        <article class="entry">
+          <h3><a href="numalloc-cxl/">NUMAlloc evaluation on CXL-enabled hardware</a></h3>
+          <span class="when">Aug 2026</span>
+          <p class="text">A NUMA-aware allocator measured against jemalloc, tcmalloc, mimalloc and glibc on CXL hardware: four bugs found and fixed, and a CXL-aware design proposed.</p>
+          <ul class="links">
+            <li><a href="numalloc-cxl/">Read</a></li>
+            <li><a href="numalloc-cxl/bekkar-numalloc-cxl-2026.pdf">PDF</a></li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Adam Bekkar. <a href="../">Back to the home page</a></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

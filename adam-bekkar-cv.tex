@@ -1,160 +1,70 @@
-\documentclass[a4paper,11pt]{article}
-
-\usepackage[margin=1.5cm]{geometry}
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,left=1.9cm,right=1.9cm,top=1.0cm,bottom=0.9cm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
-\input{glyphtounicode}
-\pdfgentounicode=1
+\newcommand{\namefont}{\bfseries}
+\usepackage{graphicx,tabularx,array,xcolor}
 \usepackage{microtype}
-\DisableLigatures[f]{encoding = *, family = *}
-\hyphenpenalty=10000
-\exhyphenpenalty=10000
-\tolerance=2000
-\emergencystretch=3em
-
-\usepackage{parskip}
-\usepackage{xcolor}
-\usepackage{graphicx}
-\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
 \usepackage{titlesec}
-\usepackage{enumitem}
-\IfFileExists{fontawesome5.sty}{\usepackage{fontawesome5}}{%
-  \newcommand{\faGlobe}{}\newcommand{\faEnvelope}{}%
-  \newcommand{\faGithub}{github.com/}\newcommand{\faLinkedin}{linkedin.com/in/}}
-\usepackage[unicode]{hyperref}
-
-\definecolor{linkcolour}{rgb}{0.1,0.1,0.1}
-\hypersetup{colorlinks,breaklinks,urlcolor=linkcolour,linkcolor=linkcolour,
-  pdftitle={Adam Bekkar, CV},pdfauthor={Adam Bekkar}}
-
-\titleformat{\section}{\Large\scshape\raggedright}{}{0em}{}[\titlerule]
-\titlespacing{\section}{0pt}{10pt}{6pt}
-
-\newenvironment{jobshort}[2]
-{\noindent\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X@{\hspace{1em}}>{\raggedleft\arraybackslash}p{4cm}@{}}
-\textbf{#1} & #2
-\end{tabularx}\\}
-{\vspace{2pt}}
-
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-
+\hyphenation{NUMAlloc jemalloc tcmalloc mimalloc PostgreSQL Penstock Polympiads AGEPoly}
+\titleformat{\section}{\large\scshape}{}{0pt}{}[\vspace{-0.55em}\rule{\textwidth}{0.5pt}]
+\titlespacing*{\section}{0pt}{0.7em}{0.4em}
+% \entry[links]{title}{dates}{description}
+% Links are set flush right on the last line of the description when they fit, else on a line of their own.
+\newcommand{\entry}[4][]{\textbf{#2}\hfill #3\par\vspace{0.2em}#4\if\relax\detokenize{#1}\relax\else\flushlink{#1}\fi\par\vspace{0.4em}}
+\newcommand{\flushlink}[1]{{\unskip\nobreak\hfil\penalty50\hskip1.5em\hbox{}\nobreak\hfil{\small #1}\parfillskip=0pt\finalhyphendemerits=0\par}}
+% \lnk{url without https://} -- clickable link, shown in monospace
+\newcommand{\lnk}[1]{\href{https://#1}{\texttt{#1}}}
+% Shared width of the date column in Education and Teaching and Leadership
+\newlength{\datecol}
+% Even gap between table rows (\\[len] has no effect after a wrapped cell)
+\newcommand{\gap}{\noalign{\vskip 0.2em}}
+\AtBeginDocument{\settowidth{\datecol}{2026 -- Present}}
 \begin{document}
-
-\newcommand{\headtext}{%
- \raggedright
- {\LARGE\bfseries Adam Bekkar}\\[0.45em]
- {\small
- \faGlobe\ \href{https://adam.bekkar.ch}{adam.bekkar.ch}
- \ | \
- \faEnvelope\ \href{mailto:abekkar@student.ethz.ch}{abekkar@student.ethz.ch}
- \ | \
- \faGithub\ \href{https://github.com/Zeleph25}{Zeleph25}
- \ | \
- \faLinkedin\ \href{https://www.linkedin.com/in/adam-bekkar}{adam-bekkar}
- }\\[0.7em]
- Research interests: machine learning, probabilistic models, optimization, and computer systems.}
-
-\noindent
-\IfFileExists{img/adam_bekkar.jpg}{%
-\begin{minipage}[c]{3cm}
- \includegraphics[width=3cm]{img/adam_bekkar.jpg}
-\end{minipage}%
-\hspace{0.6cm}%
-\begin{minipage}[c]{\dimexpr\textwidth-3.6cm\relax}
- \headtext
-\end{minipage}}{%
-\begin{minipage}[c]{0.72\textwidth}
- \headtext
-\end{minipage}}
-
-\vspace{0.6em}
+\begin{minipage}[c]{\textwidth}
+{\namefont\fontsize{20}{24}\selectfont Adam Bekkar}\par\vspace{0.5em}
+{\small \href{https://adam.bekkar.ch}{adam.bekkar.ch}\hspace{1.4em}\href{mailto:abekkar@student.ethz.ch}{abekkar@student.ethz.ch}\hspace{1.4em}\href{https://github.com/Zeleph25}{github.com/Zeleph25}\hspace{1.4em}\href{https://www.linkedin.com/in/adam-bekkar}{linkedin.com/in/adam-bekkar}}\par\vspace{0.6em}
+Research interests: trustworthy AI agents, machine learning for medicine, evaluation of LLM systems, distributed systems.
+\end{minipage}
 
 \section{Education}
-\begin{tabularx}{\linewidth}{@{}l X@{}}
-2026 - Present & \textbf{ETH Zurich} - Master of Science in Computer Science. Major in Machine Intelligence, minor in Theoretical Computer Science. \par
-\vspace{3pt}
-Currently taking Advanced Machine Learning, Optimization for Data Science, Probabilistic Artificial Intelligence. \\[6pt]
-2023 - 2026 & \textbf{\'Ecole Polytechnique F\'ed\'erale de Lausanne (EPFL)} - Bachelor of Science in Computer Science. Average: 5.1/6 \\[6pt]
-2020 - 2023 & \textbf{Lyc\'ee Lyautey, Casablanca, Morocco} - French Baccalaureate with Highest Honours in Mathematics and Physics \\
+\begin{tabularx}{\textwidth}{@{}p{\datecol}@{\hspace{1em}}X@{}}
+2026 -- Present & \textbf{ETH Zurich}, MSc in Computer Science, major in Machine Intelligence. Expected Aug 2028.\\
+ & {\small Current courses: Probabilistic Artificial Intelligence, Advanced Machine Learning, Optimization for Data Science, Information Theory.}\\\gap
+2023 -- 2026 & \textbf{EPFL}, BSc in Computer Science. GPA 5.1/6.\\\gap
+2020 -- 2023 & \textbf{Lycée Lyautey, Casablanca}, French Baccalaureate. 20/20 in Mathematics and Physics.\\
 \end{tabularx}
 
 \section{Research}
-\begin{jobshort}{\href{https://github.com/Zeleph25/polaris}{Polaris: Interactive Consistency under a Dishonest Majority}}{Sep 2026 - Present}
-Research intern, DCL Lab, EPFL, with Prof. Rachid Guerraoui, supervised by Grigorii Emdin. Rust implementation of a protocol in which an elected leader broadcasts one verifiable vector instead of running $n$ parallel Byzantine broadcasts, measured against those baselines.
-\end{jobshort}
+\entry[\lnk{github.com/Zeleph25/polaris}]{Polaris: Interactive Consistency under a Dishonest Majority}{Sep 2026 -- Present}{Research intern, DCL Lab, EPFL, with Prof.~Rachid Guerraoui, supervised by Grigorii Emdin. Implemented and evaluated a Byzantine agreement protocol in Rust.}
+\entry[\lnk{adam.bekkar.ch/articles/numalloc-cxl}]{NUMAlloc Evaluation on CXL-Enabled Hardware}{Jun 2026 -- Aug 2026}{Research intern, RS3 Lab, EPFL, with Prof.~Sanidhya Kashyap, supervised by Musa Ünal. Benchmarked NUMAlloc against jemalloc, tcmalloc, mimalloc and glibc on CXL hardware; fixed four bugs and proposed a CXL-aware allocator design.}
 
-\begin{jobshort}{\href{https://adam.bekkar.ch/articles/numalloc-cxl/}{NUMAlloc Evaluation on CXL-Enabled Hardware}}{Jun 2026 - Aug 2026}
-Research intern, RS3 Lab, EPFL, with Prof. Sanidhya Kashyap, supervised by Musa \"Unal. Benchmarked NUMA allocators against jemalloc, tcmalloc, mimalloc, glibc, and others, and explored strategies to reduce latency across the CXL interconnect. \href{https://github.com/Zeleph25/cxl-alloc-benchmarks}{Scripts and results} on GitHub.
-\end{jobshort}
+\section{Selected Projects}
+\entry[\lnk{adam.bekkar.ch/articles/mitral-valve}]{Mitral Valve Segmentation in Echocardiography Videos}{Dec 2026}{Course project, Advanced Machine Learning, ETH Zurich. Two-stage network trained from scratch on 195 labelled frames: locate the valve once per video, then segment it at native resolution from three consecutive frames. Median IoU 0.571 on the test set (full-frame U-Net: 0.548).}
+\entry[\lnk{adam.bekkar.ch/articles/brain-age}]{Brain Age Prediction from MRI-Derived Features}{Nov 2026}{Team project, Advanced Machine Learning, ETH Zurich; 7th of 180 teams. Found corrupted rows, injected noise columns and repeat scans of the same people from feature correlations alone, then predicted with an ensemble of pretrained TabPFN regressors.}
+\entry{Penstock: A Policy and Approval Gateway for AI Agents on PostgreSQL}{Aug 2026 -- Present}{Personal project in Go: a wire-protocol proxy and MCP server that judges each statement on its meaning against a policy, rehearses writes in an uncommitted transaction and commits them only once a person approves that exact effect; tamper-evident audit log; approval protocol checked in Tamarin and TLA+.}
+\entry[\lnk{adam.bekkar.ch/articles/vnet} \ | \ \lnk{github.com/polympiads/vNet}]{vNet: A Distributed Virtual Network for Informatics Contests}{Sep 2025 -- Nov 2026}{Built in C++17 as Head of IT at Polympiads for contests of 300+ participants at EPFL; per-machine access rules are enforced centrally and can change live.}
 
-\begin{jobshort}{\href{https://github.com/polympiads/vNet}{vNet: An Overlay Network for On-Site Programming Contests}}{Sep 2025 - Nov 2026}
-Head of IT, Polympiads. Designed and built an overlay network in which every packet from a contestant machine is checked on organizer-controlled machines: C++17, mutually authenticated TLS, tested by running the real programs in Linux network namespaces. \href{https://adam.bekkar.ch/papers/vnet/}{Technical report}; \href{https://github.com/polympiads/vNet-benchmarks}{benchmarks} on GitHub.
-\end{jobshort}
-
-\section{Teaching}
-\begin{jobshort}{Student Assistant, Practice of Object-Oriented Programming (CS-108), EPFL}{Feb 2025 - Jul 2025}
-Taught Java, object-oriented design, and core data structures in exercise sessions, and supported students on ReCHor, the semester-long project.
-\end{jobshort}
-
-\section{Projects}
-\begin{jobshort}{\href{https://students4students.ch}{S4S-Connect - Students 4 Students}}{}
-An app used by 1,000+ new students each year during EPFL's S4S integration week.
-\end{jobshort}
-
-\begin{jobshort}{\href{https://github.com/onepass-ch/onepass}{OnePass - Android Ticketing App}}{}
-Team project for EPFL's Software Enterprise course (CS-311), built in Kotlin with a Firebase database. Placed 4th among 200+ students in the course's final contest, judged by a jury of CEOs.
-\end{jobshort}
+\section{Teaching and Leadership}
+\begin{tabularx}{\textwidth}{@{}p{\datecol}@{\hspace{1em}}X@{}}
+2025 & \textbf{Student Assistant, EPFL.} Exercise sessions for Object-Oriented Programming (CS-108).\\\gap
+2025 -- 2026 & \textbf{President, \href{https://students4students.ch}{Students 4 Students}.} Led 20 organizers and coordinated 100+ staff to welcome 850+ first-year students to EPFL. Head of IT in 2024--25: built its web app, S4S-Connect.\\\gap
+2025 -- 2026 & \textbf{Head of IT, \href{https://polympiads.ch/HC2/}{Polympiads}.} Helped organize informatics contests attended by EPFL and ETH students, including the Helvetic Coding Contest.\\\gap
+2025 -- Present & \textbf{Organizer, Integration Bee.} Organized the 2025 event and the first joint EPFL--ETH edition in 2026; preparing the 2027 edition with the ETH organizing team.\\\gap
+Ongoing & \textbf{Math\&Maroc.} Designing and organizing a new-format informatics competition in Morocco.\\\gap
+2025 -- 2026 & \textbf{Student Representative, EPFL.} Third-year class representative, Faculty Council member of the \href{https://www.epfl.ch/schools/ic/}{School of Computer and Communication Sciences}, AGEPoly IT team.\\
+\end{tabularx}
 
 \section{Skills}
-\vspace{2pt}
-\noindent
-\begin{minipage}[t]{0.30\linewidth}
-\vspace{0pt}
-\textbf{Languages}\\[8pt]
-\begin{tabularx}{\linewidth}{@{}l @{\hspace{0.75em}} X@{}}
-French  & Native \\[3pt]
-Arabic  & Native \\[3pt]
-English & C1 \\[3pt]
-German  & Beginner
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}l@{\hspace{1.2em}}X@{}}
+Programming & C/C++, Rust, Go, Python, CUDA, Java, SQL, Scala\\
+Systems and HPC & Linux, Docker, Kubernetes, PostgreSQL, gRPC, MPI, OpenMP, Slurm, Verilog, RISC-V\\
+ML and AI & PyTorch, scikit-learn, Hugging Face, TabPFN, LightGBM, CatBoost; LLM agents, MCP\\
+Verification & Tamarin, TLA+/TLC, Lean 4; fuzzing, property-based and differential testing\\
+Languages & French (native), Arabic (native), English (C1), German (beginner)\\
 \end{tabularx}
-\end{minipage}%
-\hfill
-\begin{minipage}[t]{0.66\linewidth}
-\vspace{0pt}
-\textbf{Skills}\\[8pt]
-\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{3.5cm} @{\hspace{0.8em}} >{\raggedright\arraybackslash}X@{}}
-Languages & C, C++, Rust, Python, CUDA, SQL, Scala \\[3pt]
-Parallel and HPC & CUDA, MPI, OpenMP, Slurm \\[3pt]
-Systems & Docker, Kubernetes, gRPC, Linux, Grafana, CI, Git \\[3pt]
-Hardware & Verilog, RISC-V
-\end{tabularx}
-\end{minipage}
-
-\section{Leadership}
-\begin{jobshort}{\href{https://students4students.ch}{President, Students 4 Students}}{Oct 2025 - Oct 2026}
-Led an organizing team of twenty and coordinated more than a hundred staff for the week that prepares new students for EPFL.
-\end{jobshort}
-
-\begin{jobshort}{\href{https://students4students.ch}{Head of IT, Students 4 Students}}{Oct 2024 - Oct 2025}
-Developed S4S-Connect, the web app the participants use during the integration week.
-\end{jobshort}
-
-\begin{jobshort}{Head of IT, Polympiads}{Sep 2025 - Aug 2026}
-Built and maintained the distributed virtual network used for HC2 and Prologin, each hosting 300+ participants at EPFL.
-\end{jobshort}
-
-\begin{jobshort}{Class Representative, EPFL}{Sep 2025 - Jul 2026}
-Represented students in discussions with faculty, collected feedback, and proposed improvements.
-\end{jobshort}
-
-\begin{jobshort}{IC Council Member, EPFL}{Sep 2025 - Jul 2026}
-Represented students on the IC Faculty Council.
-\end{jobshort}
-
-\begin{jobshort}{\href{https://gitlab.com/agepoly/it/dev/trust}{IT Team Member, AGEPoly}}{Sep 2025 - Jul 2026}
-Contributed to Trust, a rewrite of \texttt{truffe2.agepoly.ch}, the platform campus associations use to borrow equipment, book rooms, and manage accreditations.
-\end{jobshort}
-
 \end{document}

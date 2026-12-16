@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://adam.bekkar.ch/</loc></url>
+  <url><loc>https://adam.bekkar.ch/articles/</loc></url>
+  <url><loc>https://adam.bekkar.ch/articles/polaris/</loc></url>
   <url><loc>https://adam.bekkar.ch/articles/penstock/</loc></url>
   <url><loc>https://adam.bekkar.ch/articles/mitral-valve/</loc></url>
   <url><loc>https://adam.bekkar.ch/articles/brain-age/</loc></url>

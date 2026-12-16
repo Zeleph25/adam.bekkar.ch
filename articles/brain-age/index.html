@@ -41,7 +41,7 @@
   <nav class="bar" aria-label="Site">
     <a class="home" href="../../">Adam Bekkar</a>
     <ul class="bar-links">
-      <li><a href="../../#articles">Articles</a></li>
+      <li><a href="../">Articles</a></li>
       <li><a href="../../#research">Research</a></li>
       <li><a href="../../#projects">Projects</a></li>
       <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
@@ -83,8 +83,21 @@
 
 <h2 id="s2">2. What the data were hiding</h2>
 <p><strong>Corrupted rows.</strong> Fifty training rows have every uninformative column sitting exactly at that column's median. After mapping each column to a normal distribution, the typical absolute value of such a row is tiny, below 0.30, while every real row is above 0.58. The gap is wide enough that no threshold tuning is needed, and no test row looks like that, so they are simply dropped.</p>
+<figure id="fig1">
+<img src="figures/corrupted-rows.png" alt="Histogram of the median absolute quantile z-score per scan: 50 training scans near 0.2, all others above 0.58" width="925" height="479" loading="lazy" decoding="async">
+<figcaption><em>Figure 1.</em> The corrupted rows. After mapping each column to a normal distribution, 50 training scans sit far below every other scan; no test scan does.</figcaption>
+</figure>
 <p><strong>Noise columns.</strong> Real anatomy is correlated with itself: the left and right hemispheres, the volume and the area of one region. The injected noise columns correlate with nothing. Keeping only the columns whose strongest rank correlation with some other column exceeds 0.15 separates the two cleanly (the noise tops out near 0.12), without looking at the ages at all.</p>
-<p><strong>Repeat scans.</strong> This was the observation that mattered most. Once the main population-wide directions are removed from the features (the first twelve principal components), the scans of one person remain strongly correlated with each other and with nobody else. Grouping rows whose residual profiles correlate above 0.5 recovers the people who were scanned more than once, including pairs where one scan is in the training set and the other in the test set.</p>
+<figure id="fig2">
+<img src="figures/feature-selection.png" alt="Histogram of each feature's strongest rank correlation with another feature: a block near 0.1 and a spread from 0.4 to 1" width="932" height="479" loading="lazy" decoding="async">
+<figcaption><em>Figure 2.</em> Feature selection. The injected noise columns correlate with nothing (the block near 0.1); real anatomy correlates with itself. A threshold at 0.15 keeps 233 of the 832 columns.</figcaption>
+</figure>
+<p><strong>Repeat scans.</strong> This was the observation that mattered most. Once the main population-wide directions are removed from the features (the first twelve principal components), the scans of one person remain strongly correlated with each other and with nobody else. Grouping rows whose residual profiles correlate above 0.5 recovers the people who were scanned more than once, including pairs where one scan is in the training set and the other in the test set: 57% of the test scans turned out to have a labelled scan of the same person.</p>
+<figure id="fig3">
+<img src="figures/repeat-scans.png" alt="Left: each scan's highest correlation with another scan, two separated groups around a threshold at 0.5. Right: number of scans per detected person" width="1315" height="479" loading="lazy" decoding="async">
+<figcaption><em>Figure 3.</em> Repeat scans. After removing twelve principal components, each scan's strongest correlation with another scan falls into two clean groups; the threshold at 0.5 finds 1,008 people, many of them scanned two to seven times.</figcaption>
+</figure>
+
 
 <h2 id="s3">3. The pipeline</h2>
 <ol>
@@ -98,6 +111,10 @@
 <h2 id="s4">4. Result</h2>
 <p>7th of 180 teams in the course. In cross-validation, the rows with a labelled scan-mate are predicted almost exactly (R&sup2; around 0.95), while the rows without one sit around 0.6: the score is the sum of a solved subproblem and a hard one.</p>
 
+<figure id="fig4">
+<img src="figures/oof-predictions.png" alt="Three scatter plots of out-of-fold predicted age against true age; scans with a labelled scan-mate lie on the diagonal, the others spread around it" width="1618" height="677" loading="lazy" decoding="async">
+<figcaption><em>Figure 4.</em> Out-of-fold predictions on the 1,162 clean training scans, for my model, my teammate's, and their average (R&sup2; 0.785, 0.789 and 0.791). Scans with a labelled scan of the same person (blue) are predicted almost exactly; the others (orange) are the hard part.</figcaption>
+</figure>
 <h2 id="s5">5. What I took from it</h2>
 <p>On small medical tables, the work is in the data. The three findings that carried the result (the corrupted rows, the noise columns, the repeat scans) are each a structural fact about the dataset, found by looking at correlations, not by tuning a model; and each one is the kind of thing real clinical data also contain, without anyone having put them there on purpose. The repeat-scan finding also cuts the other way: in a real study, the same person in training and test is leakage, and the first thing to check.</p>
 

@@ -41,7 +41,7 @@
   <nav class="bar" aria-label="Site">
     <a class="home" href="../../">Adam Bekkar</a>
     <ul class="bar-links">
-      <li><a href="../../#articles">Articles</a></li>
+      <li><a href="../">Articles</a></li>
       <li><a href="../../#research">Research</a></li>
       <li><a href="../../#projects">Projects</a></li>
       <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
@@ -88,6 +88,10 @@
 <h2 id="s3">3. Two stages</h2>
 <p><strong>Stage 1, where the valve is.</strong> A small U-Net looks at whole frames at 192&times;192 and outputs a heat map of the valve. Because the valve's region is a property of the video rather than of a frame, the maps of 48 frames are averaged, the largest blob becomes the box, and 20% margin is added. Trained on every frame (the box holds for all of them), this stage turned out to be solved: from the third epoch the crops contain 100% of the valve pixels of every held-out video.</p>
 <p><strong>Stage 2, the valve itself.</strong> The box is cropped at native resolution, so the valve goes from about 30 pixels wide to about 200 in the network's input, and the network sees the frames <em>t</em>&minus;1, <em>t</em> and <em>t</em>+1 as three channels. It is a residual U-Net with squeeze-and-excitation blocks, attention gates on the skip connections and spatial dropout at the deepest levels, about 8 million parameters, trained from random initialisation.</p>
+<figure id="fig1">
+<img src="figures/cv-per-fold.png" alt="Bar chart of median IoU per cross-validation fold for two seeds, between 0.52 and 0.66, all above the 0.40 baseline" width="918" height="494" loading="lazy" decoding="async">
+<figcaption><em>Figure 1.</em> Median IoU on the held-out expert frames of each fold, for two seeds with different fold splits. Pooled, both seeds give 0.57; the spread between folds is the noise of 19 validation videos.</figcaption>
+</figure>
 <p><strong>Inference</strong> ensembles the models of the four cross-validation folds, blends probabilities across neighbouring frames, removes small components, and uses a threshold chosen on out-of-fold predictions.</p>
 
 <h2 id="s4">4. Training on 195 frames</h2>
@@ -103,9 +107,17 @@
 <li><strong>Where the remaining error is</strong>: looking at the held-out overlays, the leaflets are found and traced; the losses are a faint second leaflet missed in a few frames, and bright annulus tissue absorbed at the leaflet base. That is a problem of representation, not of inference.</li>
 </ul>
 
+<figure id="fig2">
+<img src="figures/ablation.png" alt="Grouped bar chart of median IoU per fold under four settings: predicted boxes, true boxes, smoothing off, scale TTA on" width="991" height="539" loading="lazy" decoding="async">
+<figcaption><em>Figure 2.</em> The ablation on every fold of both seeds. Scoring with the true boxes instead of the predicted ones is no better, so stage 1 costs nothing; scale test-time augmentation is worse almost everywhere.</figcaption>
+</figure>
 <h2 id="s6">6. Result</h2>
 <p>The four-fold ensemble scored a median IoU of 0.571 on the held-out test set, where cross-validation predicted 0.569 per frame and 0.557 per video, against 0.548 for a single full-frame U-Net. Before the course ruled out pretrained weights, an ImageNet-initialised encoder had been tried in the same cross-validation and gained about 0.05; it was never submitted and was removed from the code. It is still the useful finding: with 57 expert frames, the quality of the representation, not the architecture, is the bottleneck, and in-domain self-supervised pre-training on the unlabelled frames of the provided videos is the legitimate way to buy it back.</p>
 
+<figure id="fig3">
+<img src="figures/iou-distribution.png" alt="Histogram of IoU over 57 held-out frames, median 0.570, and box plots per held-out video" width="1250" height="517" loading="lazy" decoding="async">
+<figcaption><em>Figure 3.</em> IoU over the 57 held-out expert frames (median 0.570) and per held-out video. One video is hard throughout; most sit between 0.5 and 0.7.</figcaption>
+</figure>
 <h2 id="s7">7. Limits</h2>
 <p>Nineteen expert videos make a noisy validation set: the fold scores range from 0.52 to 0.61, and differences of a few hundredths between variants are within that noise. The model has only seen this dataset's machines and annotators. No mask was ever drawn by hand at any stage.</p>
 

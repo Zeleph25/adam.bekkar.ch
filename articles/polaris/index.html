@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polaris: a Rust test bench for Interactive Consistency under a dishonest majority</title>
+<meta name="description" content="Polaris is a Rust implementation of an Interactive Consistency protocol from EPFL's Distributed Computing Laboratory, of the broadcasts it runs on and of the baseline it is compared with: one set of state machines, run in a simulator with scripted adversaries and over TCP. Architecture, testing and measurements.">
+<meta name="author" content="Adam Bekkar">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://adam.bekkar.ch/articles/polaris/">
+<meta name="citation_title" content="Polaris: a Rust test bench for Interactive Consistency under a dishonest majority">
+<meta name="citation_author" content="Bekkar, Adam">
+<meta name="citation_publication_date" content="2026/12/16">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Polaris: a Rust test bench for Interactive Consistency under a dishonest majority">
+<meta property="og:description" content="One set of state machines for an Interactive Consistency protocol, the broadcasts it runs on and its baseline, run in a simulator with scripted adversaries and over TCP: architecture, testing and measurements.">
+<meta property="og:url" content="https://adam.bekkar.ch/articles/polaris/">
+<meta property="og:image" content="https://adam.bekkar.ch/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="article:author" content="Adam Bekkar">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/img/favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/img/apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/css/site.css">
+<link rel="stylesheet" href="../../assets/css/article.css">
+<script src="../../assets/js/site.js" defer></script>
+</head>
+<body>
+
+<a class="skip" href="#article">Skip to the article</a>
+
+<div class="wrap">
+
+  <nav class="bar" aria-label="Site">
+    <a class="home" href="../../">Adam Bekkar</a>
+    <ul class="bar-links">
+      <li><a href="../">Articles</a></li>
+      <li><a href="../../#research">Research</a></li>
+      <li><a href="../../#projects">Projects</a></li>
+      <li><a href="../../adam-bekkar-cv.pdf">CV</a></li>
+    </ul>
+    <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  </nav>
+
+  <header class="article-head">
+    <h1>Polaris: a Rust test bench for Interactive Consistency under a dishonest majority</h1>
+    <p class="author">Adam Bekkar</p>
+    <p class="affil">Research intern, DCL Lab, EPFL</p>
+    <p class="affil">MSc student in Computer Science at ETH Zurich</p>
+    <p class="date"><time datetime="2026-12">September to December 2026</time></p>
+    <p class="date"><strong>Draft, not yet published</strong></p>
+    <p class="affil print-only">adam.bekkar.ch/articles/polaris</p>
+    <ul class="links">
+      <li><a href="https://github.com/Zeleph25/polaris">Source code</a></li>
+    </ul>
+  </header>
+
+  <div class="article-layout">
+
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">Contents</h2>
+      <ol>
+        <li><a href="#s1">1. Introduction</a></li>
+        <li><a href="#s2">2. The problem and the model</a></li>
+        <li><a href="#s3">3. Architecture</a></li>
+        <li><a href="#s4">4. The main mechanisms</a></li>
+        <li><a href="#s5">5. Implementation and testing</a></li>
+        <li><a href="#s6">6. Evaluation</a></li>
+        <li><a href="#s7">7. Limitations and future work</a></li>
+        <li><a href="#s8">8. Related work</a></li>
+        <li><a href="#s9">9. Conclusion</a></li>
+        <li><a href="#availability">Availability</a></li>
+        <li><a href="#acknowledgments">Acknowledgments</a></li>
+        <li><a href="#references">References</a></li>
+      </ol>
+    </nav>
+
+    <main class="prose" id="article">
+<div class="abstract">
+<h2 id="abstract">Abstract</h2>
+<p>Interactive Consistency asks <em>n</em> processes, each with an input, to agree on one vector that holds the input of every honest process, even when most of the processes are Byzantine. Polaris is my Rust implementation of a protocol for this problem from the Distributed Computing Laboratory (DCL) at EPFL <a href="#ref-1">[1]</a>, of the two Byzantine broadcasts it can run on, Dolev-Strong and WXSD, and of the baseline it is compared with: one broadcast per process, all run side by side.</p>
+<p>Every protocol is a deterministic state machine with no input or output of its own. The same machines run in a lock-step simulator, against scripted adversaries that see the honest messages of a round before they choose their own, and over authenticated TCP with one process per node; the tests check that both drivers deliver the same messages in the same order. The code is about 10,000 lines of Rust with 4,000 lines of tests, and a 3,000-line Python harness runs campaigns of simulator runs on one server and checks every run.</p>
+<p>Most of the work went into making the baseline and the simulator fit. On a 2-core machine, a table of signature checks took one simulator run of <em>n</em> parallel WXSD at <em>n</em> = 16 from 133 s to 14 s, and keeping each message of a round once took its memory from 199 MB to 34 MB. Over TCP, the first network runner lost 23 of the 64 processes of <em>n</em> parallel WXSD to the out-of-memory killer on a 16-core server; holding a round's traffic once lets every run complete, and on a 48-core server that baseline needs 1.5 s rounds at <em>n</em> = 64, against 250 ms or less for <em>n</em> parallel Dolev-Strong. The simulator now runs instances of up to 2,048 nodes. The source is public at <a href="https://github.com/Zeleph25/polaris">github.com/Zeleph25/polaris</a>.</p>
+</div>
+<h2 id="s1">1. Introduction</h2>
+<p>Polaris runs Byzantine agreement protocols two ways from one code base, in a simulator and over a real network, so that a protocol and its baseline can be attacked and measured under the same conditions.</p>
+<p><strong>The problem.</strong> Interactive Consistency is one of the first problems posed about processes that fail in arbitrary ways <a href="#ref-2">[2]</a>. Each of <em>n</em> processes holds an input, and up to <em>t</em> of them are Byzantine. Every honest process must output the same vector of <em>n</em> entries, with the input of each honest process at its place. Once all honest processes hold the same vector, they can all compute the same thing from everyone's inputs.</p>
+<p><strong>Why it is hard.</strong> A Byzantine process can lie, and tell different processes different things. When most processes may be Byzantine, an honest process cannot settle anything by a majority vote, so the protocols rely on signatures: a signed message lets a process show the others what its sender said. The classic solution runs one Byzantine broadcast per process, all at once. Each broadcast is already costly under a dishonest majority, and running <em>n</em> of them multiplies every cost by <em>n</em>: in <em>n</em> parallel WXSD, one of the two baselines in Polaris, each node receives <em>n</em><sup>3</sup> messages in its heaviest rounds, 262,144 at <em>n</em> = 64 (<a href="#s6-3">section 6.3</a>).</p>
+<p><strong>The lab's protocol and my part.</strong> Pierre Civit, Grigorii Emdin and Rachid Guerraoui, at EPFL, designed a protocol for this problem; <a href="#s2">section 2</a> says in one sentence what their public preprint describes <a href="#ref-1">[1]</a>. I joined Prof. Guerraoui's Distributed Computing Laboratory (DCL) as a research intern to implement it, together with what is needed to run it, attack it and measure it next to the baseline. This article is about that part: the implementation, its architecture, its tests, the harness, and the measurements of the baseline and of the system itself. The protocol, its proofs and how it compares with the baseline belong to the lab and are not reported here.</p>
+<p><strong>Contributions.</strong></p>
+<ul>
+<li>One implementation, two drivers. Every protocol is a deterministic round machine without input or output of its own. A lock-step simulator runs it against scripted adversaries, and a network runner runs it over authenticated TCP with one process per node; the tests check that both deliver the same messages in the same order.</li>
+<li>The protocols on one set of primitives: the lab's compiler, Dolev-Strong, WXSD with an option that aggregates its vote evidence into one BLS multi-signature, the baseline of <em>n</em> parallel broadcasts, and a naive broadcast that is known to fail.</li>
+<li>A harness that runs campaigns of thousands of simulator runs on one server, gives each run a memory budget from the earlier runs of its cell, checks every finished run and turns the results into tables and figures.</li>
+<li>The engineering that let both drivers scale: one check per signature, each message of a round kept once, copies counted rather than listed, a round's nodes run on several threads, and a network runner that holds a round's traffic once.</li>
+</ul>
+<p><strong>Context.</strong> I built Polaris in autumn 2026 as a research intern at DCL, with Prof. Rachid Guerraoui and supervised by Grigorii Emdin, while starting an MSc in Computer Science at ETH Zurich.</p>
+<h2 id="s2">2. The problem and the model</h2>
+<p>This section states the problem and the setting as they are public: the classic definitions <a href="#ref-2">[2]</a> <a href="#ref-3">[3]</a> <a href="#ref-4">[4]</a> and what the lab's preprint says <a href="#ref-1">[1]</a>.</p>
+<p><strong>Interactive Consistency.</strong> Each of <em>n</em> processes holds an input. Up to <em>t</em> of them are Byzantine: they may send anything to anyone, and they may act together. Every honest process must output a vector of <em>n</em> entries, all honest processes must output the same vector, and the entry of each honest process must be its input <a href="#ref-2">[2]</a>. The entry of a Byzantine process may be any value, or none, as long as the honest processes agree on it. The preprint also calls the problem parallel Byzantine broadcast <a href="#ref-1">[1]</a>.</p>
+<p><strong>Byzantine broadcast.</strong> One designated sender holds a value. Every honest process must output the same value, and that value must be the sender's when the sender is honest. One broadcast per process, all run at once, solves Interactive Consistency, and that construction, <em>n</em> parallel broadcasts, is the baseline in Polaris.</p>
+<p><strong>Two broadcasts.</strong> Dolev and Strong's broadcast passes the value along chains of signatures, tolerates any number of Byzantine processes and takes <em>t</em> + 1 rounds, which no deterministic protocol can beat <a href="#ref-3">[3]</a>. The broadcast of Wan, Xiao, Shi and Devadas, WXSD below, uses randomness to finish in an expected O((<em>n</em>/(<em>n</em> &minus; <em>t</em>))<sup>2</sup>) rounds, a constant when the honest processes are a constant fraction <a href="#ref-4">[4]</a>. It runs in epochs of three phases led by an elected leader, and within a phase every process forwards every signed message it receives to everyone. Those forwards are what make <em>n</em> instances of it expensive.</p>
+<p><strong>The lab's protocol.</strong> The preprint presents "a single generic compiler" that turns Byzantine broadcast protocols with constant expected latency into Interactive Consistency protocols, for up to (1 &minus; &epsilon;)<em>n</em> dishonest processes with &epsilon; a constant <a href="#ref-1">[1]</a>. Polaris implements the lab's compiler over Dolev-Strong and over WXSD; how it works, and what is proved about it, I leave to the lab's publications.</p>
+<p><strong>The model Polaris assumes.</strong></p>
+<ul>
+<li>Synchronous rounds: a message sent in a round arrives before the round ends. The network runner measures whether that holds (<a href="#s4-2">section 4.2</a>).</li>
+<li>An authenticated channel between every pair of processes.</li>
+<li>Keys set up before the run: every process's public keys on a bulletin board, as the preprint requires <a href="#ref-1">[1]</a>, and a common random string from which leaders are elected.</li>
+<li>Up to <em>t</em> Byzantine processes, chosen before the run, with <em>t</em> &le; (1 &minus; &epsilon;)<em>n</em>.</li>
+<li>Inputs are byte strings of any length.</li>
+</ul>
+<h2 id="s3">3. Architecture</h2>
+<p>Polaris is four library crates, a node binary and a Python harness. Every protocol is written once, as a round machine, and both drivers run the same machines.</p>
+<figure id="fig1">
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Figure 1">
+<svg class="fig" viewBox="0 0 760 572" role="img" aria-labelledby="fig1-title fig1-desc" font-size="13">
+  <title id="fig1-title">Every protocol is written once and run by two drivers</title>
+  <desc id="fig1-desc">Four layers. At the top, the evaluation harness, joined by dashed lines to the two drivers below it: the simulator and the network runner, side by side, with a dashed line between them marking that their inboxes are compared. Below the drivers, the round-machine interface. Below it, four protocols: the lab's compiler, the baseline of n parallel broadcasts, Dolev-Strong and WXSD, with the compiler and the baseline joined to both broadcasts. At the bottom, the two foundation crates, polaris-core and polaris-crypto.</desc>
+  <text class="f-ink" x="24" y="34" font-size="15" font-weight="700">Every protocol is written once and run by two drivers</text>
+  <text class="f-quiet" x="24" y="54" font-size="11.5">Solid lines: code that runs or uses other code. Dashed lines: the harness, and the check that both drivers agree.</text>
+  <rect class="f-band" x="48" y="128" width="700" height="110"/>
+  <text class="f-quiet" x="60" y="146" font-size="11.5">Drivers</text>
+  <rect class="f-band" x="48" y="326" width="700" height="126"/>
+  <text class="f-quiet" x="60" y="446" font-size="11.5">Protocols (polaris-proto)</text>
+  <rect class="f-band" x="48" y="472" width="700" height="86"/>
+  <text class="f-quiet" x="60" y="490" font-size="11.5">Foundations</text>
+  <g class="f-ctl">
+    <path d="M210 116V156"/>
+    <path d="M586 116V156"/>
+    <path d="M360 191H436"/>
+  </g>
+  <g class="f-data">
+    <path d="M210 226V262"/>
+    <path d="M586 226V262"/>
+    <path d="M140 306V356"/>
+    <path d="M312 306V356"/>
+    <path d="M484 306V356"/>
+    <path d="M656 306V356"/>
+    <path d="M140 412V430H656V412"/>
+    <path d="M312 412V430"/>
+    <path d="M484 412V430"/>
+    <path d="M225 452V498"/>
+    <path d="M571 452V498"/>
+  </g>
+  <rect class="f-box" x="60" y="70" width="676" height="46"/>
+  <text class="f-ink" x="398" y="89" text-anchor="middle" font-weight="700">Evaluation harness, in Python</text>
+  <text class="f-quiet" x="398" y="106" text-anchor="middle" font-size="11.5">runs experiment files, checks every run, writes tables and figures</text>
+  <rect class="f-box" x="60" y="156" width="300" height="70"/>
+  <text class="f-ink" x="210" y="178" text-anchor="middle" font-weight="700">Simulator (polaris-sim)</text>
+  <text class="f-quiet" x="210" y="196" text-anchor="middle" font-size="11.5">every node in one process, in lock step</text>
+  <text class="f-quiet" x="210" y="212" text-anchor="middle" font-size="11.5">scripted adversaries, exact counts</text>
+  <rect class="f-box" x="436" y="156" width="300" height="70"/>
+  <text class="f-ink" x="586" y="178" text-anchor="middle" font-weight="700">Network runner (node binary)</text>
+  <text class="f-quiet" x="586" y="196" text-anchor="middle" font-size="11.5">one process per node, authenticated TCP</text>
+  <text class="f-quiet" x="586" y="212" text-anchor="middle" font-size="11.5">wall-clock rounds, late messages counted</text>
+  <text class="f-quiet" x="398" y="183" text-anchor="middle" font-size="11.5">same</text>
+  <text class="f-quiet" x="398" y="207" text-anchor="middle" font-size="11.5">inboxes</text>
+  <rect class="f-box f-main" x="60" y="262" width="676" height="44"/>
+  <text class="f-ink" x="398" y="281" text-anchor="middle" font-weight="700">Round machine</text>
+  <text class="f-ink" x="398" y="298" text-anchor="middle" font-size="11.5">start, end_round(round, inbox), output, halt; no socket, no clock, no randomness</text>
+  <rect class="f-box" x="60" y="356" width="160" height="56"/>
+  <text class="f-ink" x="140" y="378" text-anchor="middle" font-weight="700">The lab's compiler</text>
+  <text class="f-quiet" x="140" y="396" text-anchor="middle" font-size="11.5">and its sub-protocols [1]</text>
+  <rect class="f-box" x="232" y="356" width="160" height="56"/>
+  <text class="f-ink" x="312" y="378" text-anchor="middle" font-weight="700">Baseline</text>
+  <text class="f-quiet" x="312" y="396" text-anchor="middle" font-size="11.5"><tspan font-style="italic">n</tspan> parallel broadcasts</text>
+  <rect class="f-box" x="404" y="356" width="160" height="56"/>
+  <text class="f-ink" x="484" y="378" text-anchor="middle" font-weight="700">Dolev-Strong</text>
+  <text class="f-quiet" x="484" y="396" text-anchor="middle" font-size="11.5"><tspan font-style="italic">t</tspan> + 1 rounds</text>
+  <rect class="f-box" x="576" y="356" width="160" height="56"/>
+  <text class="f-ink" x="656" y="378" text-anchor="middle" font-weight="700">WXSD</text>
+  <text class="f-quiet" x="656" y="396" text-anchor="middle" font-size="11.5">expected constant rounds</text>
+  <text class="f-quiet" x="736" y="446" text-anchor="end" font-size="11.5">the compiler and the baseline run instances of either broadcast</text>
+  <rect class="f-box" x="60" y="498" width="330" height="50"/>
+  <text class="f-ink" x="225" y="518" text-anchor="middle" font-weight="700">polaris-core</text>
+  <text class="f-quiet" x="225" y="536" text-anchor="middle" font-size="11.5">ids, parameters, node sets, encoding, metrics</text>
+  <rect class="f-box" x="406" y="498" width="330" height="50"/>
+  <text class="f-ink" x="571" y="518" text-anchor="middle" font-weight="700">polaris-crypto</text>
+  <text class="f-quiet" x="571" y="536" text-anchor="middle" font-size="11.5">Ed25519, BLS12-381, HMAC PRF, key files</text>
+</svg>
+</div>
+<figcaption><em>Figure 1.</em> The drivers know nothing of the protocols beyond the round-machine interface, and the protocols nothing of sockets or clocks. The harness drives both through the command line and reads the files every run writes.</figcaption>
+</figure>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table class="wide">
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>polaris-core</td>
+<td>Node ids and parameters, sets of nodes, the wire encoding, the round-machine interface, the metrics</td>
+</tr>
+<tr class="even">
+<td>polaris-crypto</td>
+<td>Ed25519 with batch verification, BLS12-381 multi-signatures with proofs of possession, the HMAC PRF, hashing, domain tags, key files</td>
+</tr>
+<tr class="odd">
+<td>polaris-proto</td>
+<td>The lab's compiler and its sub-protocols, Dolev-Strong, WXSD, a naive broadcast, the baseline</td>
+</tr>
+<tr class="even">
+<td>polaris-sim</td>
+<td>The lock-step simulator, the adversary interface, the generic adversaries, transcripts</td>
+</tr>
+<tr class="odd">
+<td>Node binary</td>
+<td>Authenticated TCP channels, the round runner, configuration files, the protocol adversaries, the command line</td>
+</tr>
+<tr class="even">
+<td>Harness</td>
+<td>Experiment files, and the scripts that run, check and summarize them</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Round machines.</strong> A round machine has four calls. <code>start</code> returns the messages of the first round, <code>end_round</code> takes everything that arrived in a round and returns what to send at the start of the next one, and <code>output</code> and <code>halt</code> close it. A machine never touches a socket, a clock or a random number generator: it receives its keys when it is built, and on every call a context with its identity, the parameters, the run id and a sink for its metrics. A machine given the same inboxes therefore sends the same messages, whoever drives it. Messages are typed per protocol and encoded with postcard. The inbox is lent to the machine as a list of senders and references, so one message can be read by every recipient without a copy; a machine copies only what it keeps or forwards.</p>
+<p><strong>Machines that run machines.</strong> The baseline is a round machine that runs <em>n</em> broadcast instances side by side, process <em>i</em> being the sender of instance <em>i</em>. The compiler is a round machine that runs instances of a broadcast and of its own sub-protocols. Both take the broadcast from a factory, so the same compiler and the same baseline run over Dolev-Strong or over WXSD without a change. A sub-machine gets a context of its own, and its parent adds the sub-machine's counters to its own every round, so that a decision inside a sub-machine is never counted as the parent's.</p>
+<p><strong>One binary.</strong> <code>keygen</code> writes the keys of a run from a seed, one bulletin-board file and one secret file per node; <code>genconfig</code> adds a configuration file per node; <code>node</code> runs one node from its file; <code>local</code> runs <em>n</em> nodes in one process over real TCP and compares every inbox with the simulator's; and <code>sim</code> runs the simulator with Byzantine nodes. Every run writes the same three files per node: its metrics, one line per round and a summary; a transcript of what it received; and its output.</p>
+<h2 id="s4">4. The main mechanisms</h2>
+<p>Six mechanisms carry the design: the two drivers, the cryptography, aggregated evidence in WXSD, and what keeps the simulator and the network runner small.</p>
+<h3 id="s4-1">4.1 The simulator</h3>
+<p>The simulator runs every node of a run in one process, in lock step, under exact synchrony.</p>
+<ul>
+<li><em>Rushing adversaries.</em> A round goes in two steps. The honest machines run first; then each Byzantine node chooses its messages with the honest messages of the round in view, and may address each one to any subset of the nodes.</li>
+<li><em>Reproducible runs.</em> Inboxes are sorted by sender, and the seed draws the set of Byzantine nodes and the behavior of each, so a run is a function of <em>n</em>, <em>t</em> and the seed.</li>
+<li><em>Exact counts.</em> Every message and byte sent and received is counted per round and per node, with the signature checks, and a transcript records every delivery, with a fingerprint per round and recipient that does not depend on the order of the inbox.</li>
+</ul>
+<p>Five adversaries are built in, two of them aimed at one broadcast.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table class="wide">
+<thead>
+<tr class="header">
+<th>Adversary</th>
+<th>Against</th>
+<th>Each Byzantine node</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>silent</td>
+<td>Any protocol</td>
+<td>Sends nothing</td>
+</tr>
+<tr class="even">
+<td>selective</td>
+<td>Any protocol</td>
+<td>Runs the honest protocol and delivers only to a random half of the nodes</td>
+</tr>
+<tr class="odd">
+<td>mixed</td>
+<td>Any protocol</td>
+<td>Is silent with probability 0.3, selective otherwise</td>
+</tr>
+<tr class="even">
+<td>ds-chaos</td>
+<td>Dolev-Strong</td>
+<td>As a sender, equivocates with made-up values; as a forwarder, extends every chain it sees with its signature and scatters it; and floods well-formed chains with garbage signatures, which every honest node must check and reject</td>
+</tr>
+<tr class="odd">
+<td>wxsd-chaos</td>
+<td>WXSD</td>
+<td>As a leader, proposes two values; as a voter, equivocates, attaches BLS parts that do not verify, or votes late; as a committer, attaches evidence that does not verify, or commits late; and floods copies of the messages it has seen with garbage signatures</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The two protocol adversaries run the honest machine inside and corrupt what it sends, so their messages are well formed enough to be checked, and checking and rejecting them is part of the cost under attack. Each limits itself to one reaction per instance and round.</p>
+<h3 id="s4-2">4.2 The network runner</h3>
+<p>The network runner runs one round machine per process over TCP, on a schedule set by the wall clock.</p>
+<figure id="fig2">
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Figure 2">
+<svg class="fig" viewBox="0 0 760 470" role="img" aria-labelledby="fig2-title fig2-desc" font-size="13">
+  <title id="fig2-title">A connection is authenticated once; then each round is one frame per peer</title>
+  <desc id="fig2-desc">Sequence between node i's round machine, node i's runner, node j's runner and node j's round machine. Once per connection: 1, i's runner connects to j's runner; 2, j's runner sends a 32-byte nonce; 3, i's runner answers with an Ed25519 signature on the nonce and both ids. In round r: 4, i's machine hands its runner the messages of round r; 5, i's runner sends j's runner one frame labeled r that carries all of them. When round r ends: 6, j's runner calls end_round on j's machine with the inbox of round r; 7, j's machine returns the messages for round r plus 1. Last: 8, a frame labeled r that arrives after round r ended is counted as late and delivered in round r plus 1.</desc>
+  <defs>
+    <marker id="fig2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="f-tip" d="M0 0L10 5L0 10z"/></marker>
+    <marker id="fig2-arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="f-tip-main" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <text class="f-ink" x="24" y="34" font-size="15" font-weight="700">A connection is authenticated once; then each round is one frame per peer</text>
+  <text class="f-quiet" x="24" y="54" font-size="11.5">Read top to bottom. The two runners are separate processes, on one machine or on two.</text>
+  <line class="f-life" x1="100" x2="100" y1="120" y2="452"/>
+  <line class="f-life" x1="290" x2="290" y1="120" y2="452"/>
+  <line class="f-life" x1="480" x2="480" y1="120" y2="452"/>
+  <line class="f-life" x1="670" x2="670" y1="120" y2="452"/>
+  <rect class="f-box" x="25" y="64" width="150" height="56"/>
+  <text class="f-ink" x="100" y="88" text-anchor="middle" font-weight="700">Machine i</text>
+  <text class="f-quiet" x="100" y="104" text-anchor="middle" font-size="11.5">node i's protocol</text>
+  <rect class="f-box" x="215" y="64" width="150" height="56"/>
+  <text class="f-ink" x="290" y="88" text-anchor="middle" font-weight="700">Runner i</text>
+  <text class="f-quiet" x="290" y="104" text-anchor="middle" font-size="11.5">node i's process</text>
+  <rect class="f-box" x="405" y="64" width="150" height="56"/>
+  <text class="f-ink" x="480" y="88" text-anchor="middle" font-weight="700">Runner j</text>
+  <text class="f-quiet" x="480" y="104" text-anchor="middle" font-size="11.5">node j's process</text>
+  <rect class="f-box" x="595" y="64" width="150" height="56"/>
+  <text class="f-ink" x="670" y="88" text-anchor="middle" font-weight="700">Machine j</text>
+  <text class="f-quiet" x="670" y="104" text-anchor="middle" font-size="11.5">node j's protocol</text>
+  <path class="f-msg" d="M290 152H480" marker-end="url(#fig2-arrow)"/>
+  <path class="f-msg" d="M480 182H290" marker-end="url(#fig2-arrow)"/>
+  <path class="f-msg f-msg-main" d="M290 212H480" marker-end="url(#fig2-arrow-main)"/>
+  <path class="f-ctl" d="M24 238H736"/>
+  <path class="f-msg" d="M100 268H290" marker-end="url(#fig2-arrow)"/>
+  <path class="f-msg f-msg-main" d="M290 298H480" marker-end="url(#fig2-arrow-main)"/>
+  <path class="f-ctl" d="M24 324H736"/>
+  <path class="f-msg" d="M480 354H670" marker-end="url(#fig2-arrow)"/>
+  <path class="f-msg" d="M670 384H480" marker-end="url(#fig2-arrow)"/>
+  <path class="f-msg f-ctl" d="M290 414H480" marker-end="url(#fig2-arrow)"/>
+  <text class="f-ink f-lbl" x="300" y="144" font-size="12">1. TCP connect</text>
+  <text class="f-ink f-lbl" x="300" y="174" font-size="12">2. nonce, 32 bytes</text>
+  <text class="f-ink f-lbl" x="300" y="204" font-size="12" font-weight="700">3. signature on nonce, i, j</text>
+  <text class="f-quiet f-lbl" x="736" y="232" text-anchor="end" font-size="11.5">round r starts, at the same time on every node</text>
+  <text class="f-ink f-lbl" x="110" y="260" font-size="12">4. messages for round r</text>
+  <text class="f-ink f-lbl" x="300" y="290" font-size="12" font-weight="700">5. one frame: round r, all its messages for j</text>
+  <text class="f-quiet f-lbl" x="736" y="318" text-anchor="end" font-size="11.5">round r ends; its inbox is every message labeled r</text>
+  <text class="f-ink f-lbl" x="490" y="346" font-size="12">6. end_round(r, inbox)</text>
+  <text class="f-ink f-lbl" x="490" y="376" font-size="12">7. messages for round r + 1</text>
+  <text class="f-ink f-lbl" x="300" y="406" font-size="12">8. a frame labeled r, after r ended</text>
+  <text class="f-quiet" x="490" y="436" font-size="11.5">counted as late, delivered in round r + 1</text>
+</svg>
+</div>
+<figcaption><em>Figure 2.</em> Messages 1 to 3 happen once per connection, messages 4 to 7 in every round. A frame that arrives after its round has ended (8) is counted as late: the run has left the synchronous model.</figcaption>
+</figure>
+<p><strong>Channels.</strong> Each node opens one connection to every peer for its own frames and accepts one from every peer for theirs. The accepting side sends a 32-byte nonce, and the connecting side answers with an Ed25519 signature over the nonce and the two node ids, checked against the connector's key on the bulletin board. After that the stream is trusted, as authenticated channels are in the model, and nothing is signed per message.</p>
+<p><strong>Frames.</strong> A frame is a 4-byte length followed by the run id, the round, and every message of that round for that peer. One frame per peer and round keeps a round at <em>n</em> system calls per node, whatever the protocol sends. The receiver splits each frame back into messages, so the metrics and the transcript stay per message.</p>
+<p><strong>Rounds.</strong> Round <em>r</em> runs from <em>s</em> + <em>r</em>&Delta; to <em>s</em> + (<em>r</em> + 1)&Delta;, where &Delta; is the round length and <em>s</em> a start time written into every node's configuration, so the hosts' clocks must agree to well within a round. The inbox of round <em>r</em> is every message labeled <em>r</em> that arrived before the round ended. A message labeled <em>r</em> that arrives later is late: it is counted, and delivered in the round it arrived in. A late message means the run has left the synchronous model, so every network number in <a href="#s6">section 6</a> comes from runs with none. After deciding, a node keeps running for a configured number of rounds, so that its peers still receive its last messages.</p>
+<p><strong>Output.</strong> Each node writes the same three files as in the simulator, and its transcript uses the simulator's format, so a network run can be compared with a simulator run line by line.</p>
+<h3 id="s4-3">4.3 Cryptography</h3>
+<ul>
+<li><strong>Ed25519</strong> <a href="#ref-5">[5]</a>, through the ed25519-dalek library, signs what is checked one message at a time, such as WXSD's votes and commits and the channel handshake. Batch verification reports which signatures failed, so one bad signature does not reject a whole batch.</li>
+<li><strong>BLS12-381</strong>, through the blst library, with 48-byte signatures and 96-byte public keys, signs what gets aggregated: signatures by many processes on the same body add up to one multi-signature, made of an <em>n</em>-bit set of signers and one signature <a href="#ref-6">[6]</a>. Aggregation is only safe if no process can choose its public key from the others' keys, so every BLS key comes with a proof of possession, checked when the key file is loaded <a href="#ref-7">[7]</a>. An aggregate is verified with one pairing; if it fails, its parts are checked one by one, so a forged part slows down only the checks it belongs to.</li>
+<li><strong>Domain separation.</strong> Every signature covers a tag for its message type, the run id, the length of the body and the body, so nothing signed as one message type, or in one run, verifies as another.</li>
+<li><strong>Leader election</strong> uses HMAC-SHA-256, keyed by the common random string of the key file.</li>
+<li><strong>Keys</strong> are generated from a seed, so the keys of any run can be made again.</li>
+</ul>
+<h3 id="s4-4">4.4 Aggregated vote evidence in WXSD</h3>
+<p>In WXSD, a process that commits to a value shows evidence for it: the <em>n</em> signed votes for that value, about 100 bytes each, which every process forwards to everyone. That is <em>n</em><sup>3</sup> signatures per process and epoch, and it made the commit phase the heaviest round of the whole system.</p>
+<p>With aggregated evidence, a vote also carries a BLS signature on the same body, and the evidence becomes one multi-signature with its set of signers: about a hundred bytes whatever <em>n</em>, verified with one pairing. The Ed25519 signature stays, because it is cheap to check on arrival and proofs of equivocation are made of it. BLS parts are checked once per round, one pairing per distinct vote body, with a fallback to one-by-one checks, so that a part that does not verify never enters an honest process's aggregate, where it would make that process's own evidence invalid. Both kinds of evidence are kept as an option, so that the gain is measured rather than assumed (<a href="#s6-4">section 6.4</a>).</p>
+<h3 id="s4-5">4.5 Keeping the simulator small</h3>
+<p>In the simulator every node lives in one process, so every cost of a node is paid <em>n</em> times, and every copy of a message <em>n</em> times more. Four changes made it fit; <a href="#s6-5">section 6.5</a> gives what each one measured.</p>
+<p><strong>One check per signature.</strong> All <em>n</em> nodes verify the same signatures on the same bytes, the Byzantine nodes included, since the protocol adversaries run the honest machine. A table of results, keyed by a digest of everything a check depends on (the keys, the tag, the run id, the body and the signature), answers every later check of the same signature with the result of the first. It lasts for the whole run, because a forwarded message reaches other nodes a round later. A batch skips only the items whose result is known, and nothing is inferred from one check about another. The network runner does not use the table: there every node checks what it receives, and its counts and times of checks are the measurement.</p>
+<p><strong>Each message once.</strong> The first simulator delivered a message by copying it into every recipient's inbox. Now a round's messages are kept once, in a pool keyed by digest, and the values they carry are shared rather than copied. Each node's inbox is built just before the node runs, as references to its messages, by sender and in the order each sender produced them, which is the order the copied inboxes had (<a href="#fig3">figure 3</a>).</p>
+<p><strong>Copies counted, not listed.</strong> A message sent to every node is counted for its sender, in copies and in bytes, and only the place of its first copy is kept. A node's inbox holds each distinct message once, at that place, while the counters still see every copy. No machine reads who forwarded a message, and every machine drops a message it already holds, so the machines behave the same with or without the duplicates; an option delivers every copy, for the tests that check this.</p>
+<p><strong>Several threads.</strong> The nodes of a round are independent, so they can run on several threads. They are dealt round robin, honest nodes first, and the outboxes are merged by node id, so a run gives the same results for any number of threads.</p>
+<figure id="fig3">
+<div class="fig-scroll" tabindex="0" role="group" aria-label="Figure 3">
+<svg class="fig" viewBox="0 0 760 330" role="img" aria-labelledby="fig3-title fig3-desc" font-size="13">
+  <title id="fig3-title">A simulator round keeps each message once</title>
+  <desc id="fig3-desc">Three boxes from left to right, joined by arrows. First, the machines run: honest nodes first, then each Byzantine node, which sees the honest messages of the round before it sends. Second, one pool per round: one entry per distinct message, keyed by its digest, with the place of its first copy; copies sent to all nodes are counted, not stored. Third, one view per node: references to the node's messages, by sender, in the order each sender produced them, built just before the node runs. Below, a band says that nodes are dealt to several threads and outboxes merged by node id, so the results do not depend on the number of threads.</desc>
+  <defs>
+    <marker id="fig3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="f-tip" d="M0 0L10 5L0 10z"/></marker>
+  </defs>
+  <text class="f-ink" x="24" y="34" font-size="15" font-weight="700">A simulator round keeps each message once</text>
+  <text class="f-quiet" x="24" y="54" font-size="11.5">Copies are counted, not stored; a node's inbox is a list of references, built just before the node runs.</text>
+  <g class="f-data">
+    <path d="M244 154H270" marker-end="url(#fig3-arrow)"/>
+    <path d="M484 154H510" marker-end="url(#fig3-arrow)"/>
+  </g>
+  <rect class="f-box" x="36" y="74" width="208" height="160"/>
+  <text class="f-ink" x="50" y="98" font-weight="700">1. The machines run</text>
+  <text class="f-ink" x="50" y="124" font-size="11.5">honest nodes first, then</text>
+  <text class="f-ink" x="50" y="142" font-size="11.5">each Byzantine node, which</text>
+  <text class="f-ink" x="50" y="160" font-size="11.5">sees the round's honest</text>
+  <text class="f-ink" x="50" y="178" font-size="11.5">messages before it sends</text>
+  <rect class="f-box f-main" x="276" y="74" width="208" height="160"/>
+  <text class="f-ink" x="290" y="98" font-weight="700">2. One pool per round</text>
+  <text class="f-ink" x="290" y="124" font-size="11.5">one entry per distinct</text>
+  <text class="f-ink" x="290" y="142" font-size="11.5">message, keyed by digest,</text>
+  <text class="f-ink" x="290" y="160" font-size="11.5">with the place of its first</text>
+  <text class="f-ink" x="290" y="178" font-size="11.5">copy; copies to all nodes</text>
+  <text class="f-ink" x="290" y="196" font-size="11.5">are counted, not stored</text>
+  <rect class="f-box" x="516" y="74" width="220" height="160"/>
+  <text class="f-ink" x="530" y="98" font-weight="700">3. One view per node</text>
+  <text class="f-ink" x="530" y="124" font-size="11.5">references to the node's</text>
+  <text class="f-ink" x="530" y="142" font-size="11.5">messages, by sender, in</text>
+  <text class="f-ink" x="530" y="160" font-size="11.5">the order each sender</text>
+  <text class="f-ink" x="530" y="178" font-size="11.5">produced them, built just</text>
+  <text class="f-ink" x="530" y="196" font-size="11.5">before the node runs</text>
+  <rect class="f-band" x="36" y="254" width="700" height="58"/>
+  <text class="f-ink" x="50" y="278" font-size="12">Several threads: nodes are dealt round robin and outboxes merged by node id,</text>
+  <text class="f-ink" x="50" y="296" font-size="12">so a run gives the same results whatever the number of threads.</text>
+</svg>
+</div>
+<figcaption><em>Figure 3.</em> What a simulator round holds: the distinct messages once, with counters for their copies, and one list of references per node while that node runs.</figcaption>
+</figure>
+<h3 id="s4-6">4.6 A round held once on the network</h3>
+<p>The first network runner held a round's traffic several times over: decoded, copied again into each broadcast instance's inbox, still encoded next to both, and on the sending side encoded once per peer and queued once per peer. A heap profile (valgrind's massif) of one node of <em>n</em> parallel WXSD at <em>n</em> = 32 peaked at 31.9 MB in the commit round. Four changes removed those copies, with nothing changed on the wire: a frame common to every peer is encoded once and shared by the per-peer writers; a message is decoded as soon as it arrives, which frees its encoded form; the baseline hands each instance its own messages of the round instead of copying the inbox <em>n</em> times; and the transcript is written line by line. The peak went down to 17.8 MB.</p>
+<h2 id="s5">5. Implementation and testing</h2>
+<p>Polaris is about 10,000 lines of Rust on the stable toolchain (edition 2024, Rust 1.88 or newer), tested by running the same machines in both drivers and against each other.</p>
+<h3 id="s5-1">5.1 Code</h3>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Non-blank lines</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>polaris-core: ids, parameters, encoding, interface, metrics</td>
+<td>815</td>
+</tr>
+<tr class="even">
+<td>polaris-crypto: signatures, multi-signatures, PRF, key files</td>
+<td>1,329</td>
+</tr>
+<tr class="odd">
+<td>polaris-proto: the compiler and its sub-protocols, the broadcasts, the baseline</td>
+<td>3,795</td>
+</tr>
+<tr class="even">
+<td>polaris-sim: simulator, adversary interface, transcripts</td>
+<td>1,203</td>
+</tr>
+<tr class="odd">
+<td>Node binary: network runner, command line, protocol adversaries</td>
+<td>2,926</td>
+</tr>
+<tr class="even">
+<td>Tests (Rust)</td>
+<td>4,059</td>
+</tr>
+<tr class="odd">
+<td>Benchmarks (Criterion)</td>
+<td>132</td>
+</tr>
+<tr class="even">
+<td>Evaluation harness (Python)</td>
+<td>3,002</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The dependencies are few: ed25519-dalek and blst for signatures, sha2 and hmac, serde and postcard for the wire format, and tokio for the network runner; the benchmarks use Criterion. blst compiles C and assembly, so a build needs a C compiler.</p>
+<h3 id="s5-2">5.2 Tests</h3>
+<p>The suite has 112 tests, and two long sweeps run on demand.</p>
+<ul>
+<li><strong>Each broadcast against its attacks.</strong> For Dolev-Strong: the scripted attack that breaks the naive broadcast, chains of <em>t</em> Byzantine signatures shown to one node only, short and forged chains, and a randomized rushing adversary that extends every chain it sees, makes up chains for new values and forges links, up to <em>n</em> = 10, <em>t</em> = 7 with 40 seeds each; agreement holds every time, and validity whenever the sender is honest. For WXSD, with both kinds of evidence: an honest sender decides in the first epoch at the expected round, a silent sender gives no value at the first honest leader, an equivocating sender is removed everywhere, a proposal withheld from one node reaches it through forwarding, made-up evidence and forged commits are rejected and their authors distrusted, and random silent or selective Byzantine sets up to <em>n</em> = 10, <em>t</em> = 8 keep agreement and validity.</li>
+<li><strong>The compiler and the baseline.</strong> With every node honest, and under random Byzantine sets that are silent or deliver to random subsets, over both broadcasts and up to <em>n</em> = 10, <em>t</em> = 8: agreement on the whole vector, every honest input in its place, and termination. The protocol adversaries of <a href="#s4-1">section 4.1</a> run against both, with and without aggregated evidence.</li>
+<li><strong>A broadcast known to fail.</strong> A naive two-round broadcast stays in the code base. Its test has a Byzantine sender and one Byzantine forwarder split the honest nodes, which shows that the tests can see a broken protocol.</li>
+<li><strong>The two drivers agree.</strong> The compiler over both broadcasts, and a signed echo protocol used to validate the drivers, run at <em>n</em> = 8 over real TCP in one process, and every inbox is compared with the simulator's. A simulator run with no Byzantine node must report exactly the bytes of a network run. By hand, the compiler at <em>n</em> = 64 over Dolev-Strong, with two-second rounds on two cores, and at <em>n</em> = 32 over WXSD gave identical inboxes and no late message.</li>
+<li><strong>The simulator agrees with itself.</strong> The same seeds run with one, three and <em>n</em> threads, with the table of checks on and off, and with every copy delivered, and every metric and output is compared. Before a change to the simulator is kept, a script runs the old and the new binary over every protocol, broadcast and adversary at <em>n</em> = 6 and 8 and compares every file they write, except the counts and times of signature checks; for the last change, 126 runs in four modes showed no difference.</li>
+<li><strong>A randomized sweep</strong> of the compiler's sub-protocols draws the Byzantine set and each Byzantine node's behavior from a seed, from <em>n</em> = 8, <em>t</em> = 4 to <em>n</em> = 64, <em>t</em> = 48, with 25 seeds each. Its last full run took 96 minutes on one core and passed every scenario.</li>
+<li><strong>Benchmarks</strong> with Criterion cover the signatures, the multi-signatures and the loading of key files.</li>
+</ul>
+<h3 id="s5-3">5.3 Problems the measurements found</h3>
+<p>Most problems showed up as costs that grew faster than the protocols explain. Each was traced before it was changed, and measured before and after.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table class="wide">
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Found by</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A simulator run of the compiler over WXSD reported fewer bytes than the same run over TCP: its totals missed what nodes sent in the round they decided, and over WXSD nodes keep sending for one round after deciding.</td>
+<td>Comparing the two drivers' totals, now a test</td>
+<td>Count the sends of the last round</td>
+</tr>
+<tr class="even">
+<td><em>n</em> parallel WXSD at <em>n</em> = 64 lost 23 of its 64 processes to the out-of-memory killer on a 16-core server, and the other 41 received 2.2 million messages late.</td>
+<td>The first network run at that size</td>
+<td>Hold a round's traffic once (<a href="#s4-6">section 4.6</a>)</td>
+</tr>
+<tr class="odd">
+<td>64 node processes on a 16-core server started 1,024 runtime worker threads; CPU time per process was 1.6 to 2.4 times that of the same runs on 2 cores.</td>
+<td>Comparing the same runs on two machines</td>
+<td>Give each node the host's cores divided by the nodes on it</td>
+</tr>
+<tr class="even">
+<td>A simulator run of <em>n</em> parallel WXSD spent 94% of its time verifying signatures, 85% of that for the Byzantine nodes.</td>
+<td>A profile at <em>n</em> = 16, <em>t</em> = 12</td>
+<td>One check per signature (<a href="#s4-5">section 4.5</a>)</td>
+</tr>
+<tr class="odd">
+<td>One simulator round of <em>n</em> parallel WXSD under attack held 19.3 million inbox entries of 288 bytes, 5.6 GB, at <em>n</em> = 32, <em>t</em> = 24.</td>
+<td>A heap profile, and a count of the entries</td>
+<td>Each message once</td>
+</tr>
+<tr class="even">
+<td>The simulator's peak memory grew 3.4 times, then 5.0 times, per doubling of <em>n</em>, where its state should grow as <em>n</em><sup>2</sup>.</td>
+<td>Compiler runs at <em>n</em> = 64, 128 and 256</td>
+<td>Copies counted, not listed</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Apart from the first row, a bug, every change kept the protocols' results as they were: the same rounds, messages, bytes and outputs.</p>
+<h2 id="s6">6. Evaluation</h2>
+<p>This section reports the harness, the machines, the measurements of the baseline and what the simulator costs. How the lab's protocol compares with the baseline is part of the lab's work in progress, so no number about the compiler's latency or communication appears here.</p>
+<h3 id="s6-1">6.1 The harness</h3>
+<p>An experiment file lists experiments: protocol, broadcast, sizes, seeds, round length, adversary and options. The scripts do the rest.</p>
+<ul>
+<li><code>run.py</code> runs an experiment file: honest runs with one process per node, on this host or over ssh, and runs with Byzantine nodes in the simulator. Every run keeps its configurations and every node's logs, metrics, transcript and output, with a record of the command and of each process's exit code.</li>
+<li><code>crossover.py</code> runs the simulator cells of a file many at a time on one large machine; within a size, every cell gets a seed before any cell gets a second one. It resumes where it stopped, starts a run only if the peak memory of the earlier runs of its cell still fits, and records a run killed at its deadline as a timeout. A pilot with one seed per cell sizes a campaign before it starts.</li>
+<li>A checker reads the files of every honest node of every finished run and checks, among other things, that all honest nodes decided the same vector, that every honest input is in its place, and that the counts add up.</li>
+<li><code>round_search.py</code> finds the shortest round length at which a construction has no late message (<a href="#s6-2">section 6.2</a>).</li>
+<li><code>compare_sims.py</code> runs two binaries over every protocol and adversary and compares what they write (<a href="#s5-2">section 5.2</a>).</li>
+</ul>
+<h3 id="s6-2">6.2 Setup</h3>
+<p>Three machines appear below, each named where it is used:</p>
+<ul>
+<li>a virtual machine with 2 cores and 7 GB of memory, for development and profiling;</li>
+<li>a Hetzner CCX43 server with 16 dedicated AMD EPYC vCPUs and 64 GB;</li>
+<li>a lab server at EPFL with four Intel Xeon E7-4830 v3 processors, 48 cores and 96 hardware threads at 2.1 GHz, and 504 GB.</li>
+</ul>
+<p>No number comes from shared cores: on a server with shared vCPUs, the signature checks of the same runs took 1.4 to 1.8 times as long as on another server of the same type.</p>
+<p><strong>Network runs.</strong> Every node is a separate process, and all the nodes of a run are on the same server. A node's runtime gets the server's hardware threads divided by the nodes, at least one: on the 48-core server, 6 workers per node at <em>n</em> = 16, 3 at <em>n</em> = 32 and 1 at <em>n</em> = 64.</p>
+<p><strong>Round length.</strong> A network run measures a protocol only if it stays synchronous. So each construction runs with 500 ms rounds where it has no late message, and with its measured minimum where it has. The search tries 250, 500, 1,000, 2,000 and 4,000 ms upward and stops at the first length with no late message in three runs, then tries the length halfway to the last one that failed; a length fails at its first run with a late message.</p>
+<h3 id="s6-3">6.3 The baseline over TCP</h3>
+<p>Every node honest, every node a separate process on the 48-core server, three runs each, with aggregated vote evidence for WXSD. Every run decided in the simulator's round, with the same output at every node and no late message. Time to decision is the largest over the nodes; CPU time and memory are means per node, over both values of <em>t</em>.</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table class="wide">
+<thead>
+<tr class="header">
+<th>Baseline</th>
+<th><em>n</em></th>
+<th>Round</th>
+<th>Decided, <em>t</em> = <em>n</em>/2</th>
+<th>Decided, <em>t</em> = 3<em>n</em>/4</th>
+<th>CPU per node</th>
+<th>Memory per node</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>n</em> parallel Dolev-Strong</td>
+<td>16</td>
+<td>500 ms</td>
+<td>4.5 s (round 8)</td>
+<td>6.5 s (round 12)</td>
+<td>103 ms</td>
+<td>14 MB</td>
+</tr>
+<tr class="even">
+<td><em>n</em> parallel Dolev-Strong</td>
+<td>32</td>
+<td>500 ms</td>
+<td>8.5 s (round 16)</td>
+<td>12.5 s (round 24)</td>
+<td>189 to 193 ms</td>
+<td>14 MB</td>
+</tr>
+<tr class="odd">
+<td><em>n</em> parallel Dolev-Strong</td>
+<td>64</td>
+<td>500 ms</td>
+<td>16.5 s (round 32)</td>
+<td>24.5 s (round 48)</td>
+<td>411 ms</td>
+<td>14 MB</td>
+</tr>
+<tr class="even">
+<td><em>n</em> parallel WXSD</td>
+<td>16</td>
+<td>500 ms</td>
+<td>5.6 s (round 10)</td>
+<td>9.6 s (round 18)</td>
+<td>350 to 364 ms</td>
+<td>14 MB</td>
+</tr>
+<tr class="odd">
+<td><em>n</em> parallel WXSD</td>
+<td>32</td>
+<td>500 ms</td>
+<td>5.8 s (round 10)</td>
+<td>9.8 s (round 18)</td>
+<td>1,149 to 1,154 ms</td>
+<td>18 to 19 MB</td>
+</tr>
+<tr class="even">
+<td><em>n</em> parallel WXSD</td>
+<td>64</td>
+<td>1,500 ms</td>
+<td>17.5 s (round 10)</td>
+<td>29.5 s (round 18)</td>
+<td>6,235 to 6,288 ms</td>
+<td>149 to 152 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Dolev-Strong's rounds grow with <em>t</em>, and its time with them, while its work per node stays small. WXSD decides in the same round at every <em>n</em>, but its work per node grows fast: from <em>n</em> = 32 to 64, CPU time per node goes up about 5.4 times and memory about 8 times.</p>
+<p>The shortest round length with no late message, at <em>n</em> = 64 and for both values of <em>t</em>:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table>
+<thead>
+<tr class="header">
+<th>Baseline</th>
+<th>48-core server</th>
+<th>CCX43</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><em>n</em> parallel Dolev-Strong</td>
+<td>250 ms or less</td>
+<td>250 ms or less</td>
+</tr>
+<tr class="even">
+<td><em>n</em> parallel WXSD</td>
+<td>1,500 ms</td>
+<td>3,000 ms</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>250 ms is the shortest length tried, so for Dolev-Strong it is an upper bound. <em>n</em> parallel WXSD had late messages at 1,000 ms on the 48-core server and at 2,000 ms on the CCX43. Its rounds are long because each node has too much to process, not because of the network: in the round after the votes and in the round after the commits, each node receives <em>n</em> copies of each instance's <em>n</em> messages, <em>n</em><sup>3</sup> messages, 262,144 at <em>n</em> = 64, about 40 MB per node and round. The CCX43's cores are faster (at <em>n</em> = 64, a node on the 48-core server uses 1.7 to 2.2 times the CPU time), but the 48-core server has six times as many hardware threads, so it needs half the round length. The minimum belongs to the machine as much as to the protocol.</p>
+<h3 id="s6-4">6.4 What aggregated evidence saves</h3>
+<p>Bytes sent per node by <em>n</em> parallel WXSD, every node honest:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table>
+<thead>
+<tr class="header">
+<th><em>n</em></th>
+<th>WXSD's own evidence</th>
+<th>Aggregated evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16</td>
+<td>8.0 MB</td>
+<td>1.4 MB</td>
+</tr>
+<tr class="even">
+<td>32</td>
+<td>116 MB</td>
+<td>10.6 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Aggregation cuts the bytes 5.7 times at <em>n</em> = 16 and 11 times at <em>n</em> = 32. It costs signature work at small <em>n</em>: a BLS pairing costs about twenty Ed25519 checks, and every vote now needs a pairing per distinct body and round. In signature work it comes out ahead from <em>n</em> = 32 on. With WXSD's own evidence, the network run of <em>n</em> parallel WXSD at <em>n</em> = 32 does not complete on two cores; with aggregation it does, with late messages at 500 ms rounds, and on a 16-core server it runs on schedule.</p>
+<h3 id="s6-5">6.5 What the simulator costs</h3>
+<p>Each change of <a href="#s4-5">section 4.5</a>, on the runs that called for it:</p>
+<div class="table-wrap" tabindex="0" role="group" aria-label="Table">
+<table class="wide">
+<thead>
+<tr class="header">
+<th>Change</th>
+<th>Run and machine</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One check per signature</td>
+<td><em>n</em> parallel WXSD, <em>n</em> = 16, <em>t</em> = 12, WXSD adversary; 2 cores</td>
+<td>133 s</td>
+<td>14 s</td>
+</tr>
+<tr class="even">
+<td>Each message once</td>
+<td>The same run</td>
+<td>199 MB</td>
+<td>34 MB</td>
+</tr>
+<tr class="odd">
+<td>Each message once</td>
+<td><em>n</em> parallel WXSD under attack, <em>n</em> = 32, <em>t</em> = 24; 2 cores</td>
+<td>Did not finish within 7 GB</td>
+<td>244 s, 413 MB</td>
+</tr>
+<tr class="even">
+<td>Each message once</td>
+<td><em>n</em> parallel WXSD, <em>n</em> = 64, WXSD adversary; 48-core server</td>
+<td>3.7 h to over 12 h and 115 to 170 GB per run, <em>t</em> = 32 to 48</td>
+<td>45 to 50 min and 4.9 GB at <em>t</em> = 48, its longest runs</td>
+</tr>
+<tr class="odd">
+<td>A pool of distinct messages</td>
+<td>Compiler, <em>n</em> = 64, <em>t</em> = 48, WXSD adversary; 2 cores</td>
+<td>92 s, 1.0 GB</td>
+<td>53 s, 161 MB</td>
+</tr>
+<tr class="even">
+<td>A pool of distinct messages</td>
+<td>Compiler, <em>n</em> = 64, <em>t</em> = 48, mixed adversary; 2 cores</td>
+<td>16 s, 1.2 GB</td>
+<td>1.3 s, 27 MB</td>
+</tr>
+<tr class="odd">
+<td>Copies counted, not listed</td>
+<td>Compiler, <em>n</em> = 512, <em>t</em> = 384, WXSD adversary; 2 cores</td>
+<td>740 s, 1.8 GB</td>
+<td>655 s, 668 MB</td>
+</tr>
+<tr class="even">
+<td>Two threads instead of one</td>
+<td>Compiler, <em>n</em> = 256, <em>t</em> = 192, WXSD adversary; 2 cores</td>
+<td>58 s, 128 MB</td>
+<td>37 s, 189 MB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>How far it goes.</strong> On the 48-core server, with eight threads per run, the simulator has run the compiler at <em>n</em> = 1,024, 40 runs, and at <em>n</em> = 2,048, nine runs. At <em>n</em> = 1,024 the heaviest run, under the mixed adversary at <em>t</em> = 768, took 15.8 hours and 135 GB. At <em>n</em> = 2,048 I ran only a configuration of the compiler that keeps less state at each node than its default: its runs took up to 6.1 hours and 282 GB, and one more, under the mixed adversary at <em>t</em> = 1,536, did not finish (<a href="#s7">section 7</a>).</p>
+<h2 id="s7">7. Limitations and future work</h2>
+<p>Five limits matter before anyone uses these numbers.</p>
+<p><strong>One server per network run.</strong> Every network run above puts all its nodes on one server, so it measures processing and the server's loopback, not a network. The launcher already starts nodes over ssh on several hosts, and the repository lists what the hosts need; runs across real machines are the next step.</p>
+<p><strong>Attacks only in the simulator.</strong> All network runs are honest. Under attack, the simulator's counts of rounds, messages and bytes are exact, but its time and memory are those of one process running every node, not those of a node.</p>
+<p><strong>Signature numbers.</strong> With the table of checks, how many signatures a simulator run checks, and how long that takes, depends on what the process had already checked; only the network runner's figures are measurements.</p>
+<p><strong>Whole rounds.</strong> A machine receives a round's inbox all at once. For <em>n</em> parallel WXSD at <em>n</em> = 64, the decoded inbox of a forwarding round holds <em>n</em><sup>3</sup> messages of 288 bytes each, 75 MB per node. A machine that took messages one at a time could drop duplicates as they arrive and keep only <em>n</em><sup>2</sup> of them, but every protocol here, and the simulator, is written against whole rounds, and I kept one interface for all of them.</p>
+<p><strong>Memory at 2,048 nodes.</strong> In its default configuration the compiler keeps the state of several instances at every node at once, and in my runs on two cores the simulator's peak memory grew 3.5 to 4 times per doubling of <em>n</em>. At <em>n</em> = 1,024 the heaviest run already needed 135 GB of the server's 504 GB, so I did not run that configuration at 2,048. One run at <em>n</em> = 2,048, under the mixed adversary at <em>t</em> = 1,536, was killed before it finished, and I could not confirm why; the same configuration at <em>t</em> = 1,024 needed 282 GB. The next changes would store each vote and commit once and share it between nodes, and shrink the in-memory size of messages: a 52-byte message currently takes 272 bytes, the size of the largest message type it shares an enum with.</p>
+<p><strong>Next.</strong> Beyond those changes: runs across real machines, a long soak of the whole system, and a stronger baseline, a Monte Carlo Byzantine broadcast from the literature, for which the repository compares three candidates; none is implemented yet.</p>
+<h2 id="s8">8. Related work</h2>
+<p>Polaris draws on three lines of work: the problems and protocols it implements, simulators built to compare Byzantine fault-tolerant protocols, and testing by deterministic simulation.</p>
+<p><strong>Problems and protocols.</strong> Interactive Consistency was posed by Pease, Shostak and Lamport <a href="#ref-2">[2]</a>. Dolev and Strong gave the authenticated broadcast that tolerates any number of faults in <em>t</em> + 1 rounds <a href="#ref-3">[3]</a>. Wan, Xiao, Shi and Devadas showed that broadcast under a dishonest majority can finish in an expected constant number of rounds when the honest processes are a constant fraction <a href="#ref-4">[4]</a>. The lab's compiler builds Interactive Consistency from such a broadcast <a href="#ref-1">[1]</a>. Polaris adds no protocol of its own; it implements these on the same primitives and drivers, so that they can be measured side by side.</p>
+<p><strong>Simulators for comparing protocols.</strong> Singh et al. observed that implementations of Byzantine fault-tolerant protocols differ in runtime, cryptographic library and transport, which makes direct comparisons hard, and built BFTSim, which combines a declarative networking system with a network simulator to compare protocols in one environment <a href="#ref-8">[8]</a>. Polaris starts from the same observation, for synchronous protocols under a dishonest majority, but runs the implementation itself in its simulator rather than a separate specification of it, and checks the simulator against the same machines over TCP.</p>
+<p><strong>Byzantine behavior in tests.</strong> Twins emulates a Byzantine node by running two copies of a correct node with the same identity and credentials, which produces equivocation, double votes and lost state from unmodified code, and leaves out behavior that a transport layer can filter, such as semantically invalid messages <a href="#ref-9">[9]</a>. Polaris's protocol adversaries also run the honest machine, but they change what it sends, including signatures that do not verify, because checking and rejecting those is part of what a protocol costs under attack.</p>
+<p><strong>Deterministic simulation.</strong> FoundationDB tests every new feature in a deterministic simulation framework under many kinds of faults <a href="#ref-10">[10]</a>. Polaris's simulator is deterministic in the same sense, a run being a function of its seed, but it is also the measuring instrument: its counts of messages and bytes are exact, and a test holds them equal to a network run's.</p>
+<h2 id="s9">9. Conclusion</h2>
+<p>Polaris runs the lab's protocol and its baseline from one code base, in a simulator with scripted adversaries and over TCP, and checks that the two drivers agree. Most of the effort went into making the measurements possible at all: the baseline did not fit in memory over TCP at <em>n</em> = 64, and the simulator spent its time checking the same signatures <em>n</em> times and its memory on copies of messages. Each change was measured before and after, and each kept the protocols' results unchanged, which a comparison of binaries checks.</p>
+<p>The decision I would repeat on any such project is writing every protocol once, as a state machine with no input or output of its own. It gave a simulator and a network runner for the price of one implementation, and a test that the two agree. The next steps are runs across real machines and the memory changes that would take the compiler's default configuration to 2,048 nodes.</p>
+<h2 id="availability">Availability</h2>
+<p>Polaris is public at <a href="https://github.com/Zeleph25/polaris">github.com/Zeleph25/polaris</a> <a href="#ref-11">[11]</a>. The repository holds the crates, the node binary, the tests, the harness with every experiment file, and design notes that record each decision of this article with what it measured. <code>cargo test --workspace</code> runs the tests. <code>python3 eval/run.py eval/matrix.toml --out eval/results</code>, then <code>python3 eval/aggregate.py eval/results --plots</code>, runs the shipped experiment matrix, up to <em>n</em> = 32 with three repetitions, in about seven minutes on two cores.</p>
+<h2 id="acknowledgments">Acknowledgments</h2>
+<p>I thank Prof. Rachid Guerraoui for welcoming me at the Distributed Computing Laboratory, and Grigorii Emdin, who supervised this work. The protocol implemented here is theirs and Pierre Civit's <a href="#ref-1">[1]</a>; the implementation, and any mistake in it, is mine.</p>
+<p>I used Claude, an AI assistant by Anthropic, throughout this project: to learn the cryptography and distributed computing involved, to debug, and to write code, tests and parts of this text under my direction and review.</p>
+<h2 id="references">References</h2>
+<ol class="refs">
+<li id="ref-1">P. Civit, G. Emdin and R. Guerraoui. <a href="https://eprint.iacr.org/2026/1146">Constant-Round Interactive Consistency in Dishonest Majority, or with Quadratic Communication in Honest Majority</a>. Cryptology ePrint Archive, Paper 2026/1146, 2026.</li>
+<li id="ref-2">M. Pease, R. Shostak and L. Lamport. <a href="https://microsoft.com/en-us/research/wp-content/uploads/2016/12/Reaching-Agreement-in-the-Presence-of-Faults.pdf">Reaching Agreement in the Presence of Faults</a>. Journal of the ACM 27(2):228-234, 1980.</li>
+<li id="ref-3">D. Dolev and H. R. Strong. <a href="https://doi.org/10.1137/0212045">Authenticated Algorithms for Byzantine Agreement</a>. SIAM Journal on Computing 12(4):656-666, 1983.</li>
+<li id="ref-4">J. Wan, H. Xiao, E. Shi and S. Devadas. <a href="https://doi.org/10.1145/3748254">Expected Constant Round Byzantine Broadcast under Dishonest Majority</a>. Journal of the ACM 72(4), article 30, 2025. First presented at TCC 2020.</li>
+<li id="ref-5">D. J. Bernstein, N. Duif, T. Lange, P. Schwabe and B.-Y. Yang. <a href="https://doi.org/10.1007/s13389-012-0027-1">High-speed high-security signatures</a>. Journal of Cryptographic Engineering 2:77-89, 2012.</li>
+<li id="ref-6">D. Boneh, B. Lynn and H. Shacham. <a href="https://doi.org/10.1007/s00145-004-0314-9">Short Signatures from the Weil Pairing</a>. Journal of Cryptology 17(4):297-319, 2004.</li>
+<li id="ref-7">T. Ristenpart and S. Yilek. <a href="https://doi.org/10.1007/978-3-540-72540-4_13">The Power of Proofs-of-Possession: Securing Multiparty Signatures against Rogue-Key Attacks</a>. EUROCRYPT 2007, LNCS 4515, pages 228-245.</li>
+<li id="ref-8">A. Singh, T. Das, P. Maniatis, P. Druschel and T. Roscoe. <a href="https://www.usenix.org/conference/nsdi-08/bft-protocols-under-fire">BFT Protocols Under Fire</a>. USENIX Symposium on Networked Systems Design and Implementation (NSDI), 2008.</li>
+<li id="ref-9">S. Bano, A. Sonnino, A. Chursin, D. Perelman, Z. Li, A. Ching and D. Malkhi. <a href="https://doi.org/10.4230/LIPIcs.OPODIS.2021.7">Twins: BFT Systems Made Robust</a>. International Conference on Principles of Distributed Systems (OPODIS 2021), LIPIcs 217, 2022.</li>
+<li id="ref-10">J. Zhou, M. Xu, A. Shraer et al. <a href="https://doi.org/10.1145/3448016.3457559">FoundationDB: A Distributed Unbundled Transactional Key Value Store</a>. ACM SIGMOD International Conference on Management of Data, 2021.</li>
+<li id="ref-11">A. Bekkar. <a href="https://github.com/Zeleph25/polaris">Polaris source repository</a>. github.com/Zeleph25/polaris.</li>
+</ol>
+
+    </main>
+
+  </div>
+
+  <footer class="foot">
+    <p>Adam Bekkar, 16 December 2026. <a href="../../">Back to the home page</a></p>
+  </footer>
+
+</div>
+
+</body>
+</html>

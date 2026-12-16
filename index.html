@@ -35,7 +35,7 @@
 
   <nav class="bar" aria-label="Site">
     <ul class="bar-links">
-      <li><a href="#articles">Articles</a></li>
+      <li><a href="articles/">Articles</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#research">Research</a></li>
       <li><a href="#teaching">Teaching</a></li>
@@ -69,56 +69,17 @@
 
   <main id="main">
 
-    <section class="section" id="articles" aria-labelledby="articles-h">
-      <h2 id="articles-h">Articles</h2>
-      <div class="body">
-        <article class="entry">
-          <h3><a href="articles/penstock/">Penstock: a policy and approval gateway between AI agents and PostgreSQL</a></h3>
-          <span class="when">Dec 2026</span>
-          <p class="text">Why an agent on a production database needs a control on the wire rather than in the prompt; how a write is rehearsed, previewed and approved before anything is committed; and what has been proved about it.</p>
-          <ul class="links">
-            <li><a href="articles/penstock/">Read</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3><a href="articles/mitral-valve/">Segmenting the mitral valve in echocardiography videos</a></h3>
-          <span class="when">Dec 2026</span>
-          <p class="text">A two-stage network trained from scratch on 195 labelled frames: find the valve once per video, then segment it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set.</p>
-          <ul class="links">
-            <li><a href="articles/mitral-valve/">Read</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3><a href="articles/brain-age/">Predicting brain age from MRI-derived features</a></h3>
-          <span class="when">Nov 2026</span>
-          <p class="text">A team project that placed 7th of 180 teams, carried by three facts found in the data before any model: corrupted rows, noise columns, and people scanned more than once.</p>
-          <ul class="links">
-            <li><a href="articles/brain-age/">Read</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3><a href="articles/vnet/">vNet: a centrally enforced overlay network for on-site programming contests</a></h3>
-          <span class="when">Nov 2026</span>
-          <p class="text">An overlay network that gives every contestant machine exactly the connectivity the rules allow, enforced on machines the organizers control, with its design, implementation and measurements.</p>
-          <ul class="links">
-            <li><a href="articles/vnet/">Read</a></li>
-            <li><a href="articles/vnet/bekkar-vnet-2026.pdf">PDF</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3><a href="articles/numalloc-cxl/">NUMAlloc evaluation on CXL-enabled hardware</a></h3>
-          <span class="when">Aug 2026</span>
-          <p class="text">A NUMA-aware allocator measured against jemalloc, tcmalloc, mimalloc and glibc on CXL hardware: four bugs found and fixed, and a CXL-aware design proposed.</p>
-          <ul class="links">
-            <li><a href="articles/numalloc-cxl/">Read</a></li>
-            <li><a href="articles/numalloc-cxl/bekkar-numalloc-cxl-2026.pdf">PDF</a></li>
-          </ul>
-        </article>
+    <section class="articles-strip" id="articles" aria-labelledby="articles-h">
+      <div class="strip-head">
+        <h2 id="articles-h">Articles</h2>
+        <a class="strip-all" href="articles/">All 6 articles &rarr;</a>
       </div>
+      <p class="strip-lede">I write up my research and engineering projects: the problem, what I built, what I measured, and what surprised me.</p>
+      <ul class="strip-list">
+        <li><a href="articles/polaris/">Polaris: a Rust test bench for Interactive Consistency under a dishonest majority</a><span class="when">Dec 2026</span></li>
+        <li><a href="articles/penstock/">Penstock: a policy and approval gateway between AI agents and PostgreSQL</a><span class="when">Dec 2026</span></li>
+        <li><a href="articles/mitral-valve/">Segmenting the mitral valve in echocardiography videos</a><span class="when">Dec 2026</span></li>
+      </ul>
     </section>
 
     <section class="section" id="education" aria-labelledby="education-h">
@@ -233,12 +194,22 @@
           <h3>President <span>Students 4 Students</span></h3>
           <span class="when">Oct 2025 &ndash; Oct 2026</span>
           <p class="text">Led Students 4 Students (S4S), the student association that runs EPFL's integration week for 1,000+ incoming first-year students, with classes and workshops held before the semester starts. Managed a core organizing team of 20 and coordinated 100+ volunteer staff to deliver the event.</p>
-          <figure class="photo">
-            <picture>
-              <source type="image/webp" srcset="assets/img/photos/s4s-week-2025-800.webp 800w, assets/img/photos/s4s-week-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
-              <img src="assets/img/photos/s4s-week-2025-1600.jpg" srcset="assets/img/photos/s4s-week-2025-800.jpg 800w, assets/img/photos/s4s-week-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1600" height="1200" loading="lazy" decoding="async" alt="A full lecture hall of first-year students at EPFL during the S4S integration week">
-            </picture>
-            <figcaption>The opening of the S4S week at EPFL, August 2025.</figcaption>
+          <figure class="photo gallery">
+            <div class="gallery-grid">
+              <picture>
+                <source type="image/webp" srcset="assets/img/photos/s4s-week-2025-800.webp 800w, assets/img/photos/s4s-week-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
+                <img src="assets/img/photos/s4s-week-2025-1600.jpg" srcset="assets/img/photos/s4s-week-2025-800.jpg 800w, assets/img/photos/s4s-week-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1200" loading="lazy" decoding="async" alt="A full lecture hall of first-year students at EPFL during the S4S integration week">
+              </picture>
+              <picture>
+                <source type="image/webp" srcset="assets/img/photos/s4s-registration-2025-800.webp 800w, assets/img/photos/s4s-registration-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
+                <img src="assets/img/photos/s4s-registration-2025-1600.jpg" srcset="assets/img/photos/s4s-registration-2025-800.jpg 800w, assets/img/photos/s4s-registration-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1067" loading="lazy" decoding="async" alt="A long line of first-year students registering on the first day of the S4S week, outside an EPFL building">
+              </picture>
+              <picture>
+                <source type="image/webp" srcset="assets/img/photos/s4s-team-2026-800.webp 800w, assets/img/photos/s4s-team-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
+                <img src="assets/img/photos/s4s-team-2026-1600.jpg" srcset="assets/img/photos/s4s-team-2026-800.jpg 800w, assets/img/photos/s4s-team-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1067" loading="lazy" decoding="async" alt="The Students 4 Students organizing team in purple sweaters, by the lake">
+              </picture>
+            </div>
+            <figcaption>The S4S week at EPFL: the opening, registration on the first day, and the team.</figcaption>
           </figure>
         </article>
 
@@ -287,9 +258,9 @@
         </article>
 
         <article class="entry">
-          <h3>IC Council Member <span>EPFL</span></h3>
+          <h3>Faculty Council Member <span>EPFL</span></h3>
           <span class="when">Sep 2025 &ndash; Jul 2026</span>
-          <p class="text">Representative of the students of the School of Computer and Communication Sciences (IC) at EPFL within the IC Council.</p>
+          <p class="text">Representative of the students of the <a href="https://www.epfl.ch/schools/ic/" target="_blank" rel="noopener noreferrer">School of Computer and Communication Sciences</a> at EPFL within its Faculty Council.</p>
         </article>
 
         <article class="entry">
