@@ -38,9 +38,9 @@
       <li><a href="articles/">Articles</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#research">Research</a></li>
-      <li><a href="#teaching">Teaching</a></li>
       <li><a href="#projects">Projects</a></li>
       <li><a href="#leadership">Leadership</a></li>
+      <li><a href="#skills">Skills</a></li>
       <li><a href="adam-bekkar-cv.pdf">CV</a></li>
     </ul>
     <button class="toggle" type="button" aria-label="Dark mode" aria-pressed="false" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
@@ -51,7 +51,7 @@
     <div class="intro-text">
       <h1>Adam Bekkar</h1>
       <p class="role">MSc student in Computer Science at ETH Zürich</p>
-      <p class="bio">I'm interested in AI and in security, and in the line where they meet. On one side, the mathematical foundations of machine learning and the systems that let agents act on real data; on the other, information security, cryptography and the formal verification of the systems that enforce it. What I would like to explore is that line: the controls that make AI agents trustworthy.</p>
+      <p class="bio">I'm interested in AI and security, from machine learning to cryptography and formal verification, and most of all in where they meet: making AI agents trustworthy.</p>
       <ul class="links">
         <li><a href="mailto:abekkar@student.ethz.ch">abekkar@student.ethz.ch</a></li>
         <li><a href="adam-bekkar-cv.pdf">CV</a></li>
@@ -61,8 +61,8 @@
     </div>
     <figure class="portrait">
       <picture>
-        <source type="image/webp" srcset="assets/img/portrait-450.webp 450w, assets/img/portrait.webp 900w" sizes="(max-width: 40rem) 6.5rem, 14.5rem">
-        <img src="assets/img/portrait.jpg" srcset="assets/img/portrait-450.jpg 450w, assets/img/portrait.jpg 900w" sizes="(max-width: 40rem) 6.5rem, 14.5rem" width="900" height="1200" alt="Adam Bekkar standing in a field, hills behind him">
+        <source type="image/webp" srcset="assets/img/photos/portrait-epfl-480.webp 480w, assets/img/photos/portrait-epfl-900.webp 900w" sizes="(max-width: 40rem) 6.5rem, 14.5rem">
+        <img src="assets/img/photos/portrait-epfl-900.jpg" srcset="assets/img/photos/portrait-epfl-480.jpg 480w, assets/img/photos/portrait-epfl-900.jpg 900w" sizes="(max-width: 40rem) 6.5rem, 14.5rem" width="900" height="1125" alt="Adam Bekkar speaking at a lectern with the EPFL logo">
       </picture>
     </figure>
   </header>
@@ -71,10 +71,9 @@
 
     <section class="articles-strip" id="articles" aria-labelledby="articles-h">
       <div class="strip-head">
-        <h2 id="articles-h">Articles</h2>
-        <a class="strip-all" href="articles/">All 6 articles &rarr;</a>
+        <h2 id="articles-h"><a class="strip-cta" href="articles/">Read my articles <span class="nudge" aria-hidden="true">&rarr;</span></a></h2>
+        <a class="strip-all" href="articles/">6 articles</a>
       </div>
-      <p class="strip-lede">I write up my research and engineering projects: the problem, what I built, what I measured, and what surprised me.</p>
       <ul class="strip-list">
         <li><a href="articles/polaris/">Polaris: a Rust test bench for Interactive Consistency under a dishonest majority</a><span class="when">Dec 2026</span></li>
         <li><a href="articles/penstock/">Penstock: a policy and approval gateway between AI agents and PostgreSQL</a><span class="when">Dec 2026</span></li>
@@ -88,13 +87,37 @@
         <article class="entry">
           <h3>ETH Zürich <span>MSc in Computer Science</span></h3>
           <span class="when">2026 &ndash; present</span>
-          <p class="text">Major in Machine Intelligence, minor in Theoretical Computer Science.</p>
+          <p class="text">Major in Machine Intelligence, minor in Theoretical Computer Science. Expected August 2028.</p>
+          <p class="meta">Current courses: Probabilistic Artificial Intelligence, Advanced Machine Learning, Optimization for Data Science, Information Theory.</p>
         </article>
 
         <article class="entry">
           <h3>EPFL <span>BSc in Computer Science</span></h3>
           <span class="when">2023 &ndash; 2026</span>
-          <p class="text">Average 5.1/6.</p>
+          <p class="text">GPA 5.1/6.</p>
+        </article>
+
+        <article class="entry">
+          <h3>Lyc&eacute;e Lyautey, Casablanca <span>French Baccalaureate</span></h3>
+          <span class="when">2020 &ndash; 2023</span>
+          <p class="text">20/20 in Mathematics and Physics.</p>
+        </article>
+
+        <article class="entry">
+          <h3>German intensive course <span>EPFL</span></h3>
+          <span class="when">Summer 2026</span>
+          <p class="text">Summer intensive German course at EPFL.</p>
+          <figure class="photo gallery">
+            <div class="gallery-grid">
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/german-course-2026-800.webp 800w, assets/img/photos/german-course-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/german-course-2026-1600.jpg" srcset="assets/img/photos/german-course-2026-800.jpg 800w, assets/img/photos/german-course-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1200" loading="lazy" decoding="async" alt="Adam Bekkar with classmates of the German intensive course at EPFL">
+                </picture>
+              </figure>
+            </div>
+            <figcaption>With classmates of the course.</figcaption>
+          </figure>
         </article>
       </div>
     </section>
@@ -102,17 +125,87 @@
     <section class="section" id="research" aria-labelledby="research-h">
       <h2 id="research-h">Research</h2>
       <div class="body">
-        <article class="entry">
-          <h3>Polaris: interactive consistency under a dishonest majority</h3>
+        <article class="entry with-fig">
+          <h3><a href="articles/polaris/">Polaris: interactive consistency under a dishonest majority</a></h3>
           <span class="when">Sep 2026 &ndash; present</span>
           <p class="meta">Research intern, DCL Lab, EPFL. With Prof. Rachid Guerraoui, supervised by Grigorii Emdin.</p>
           <p class="text">A Rust implementation of a protocol in which an elected leader broadcasts one verifiable vector instead of running n parallel Byzantine broadcasts, built to measure it against those baselines.</p>
           <ul class="links">
+            <li><a href="articles/polaris/">Read online</a></li>
             <li><a href="https://github.com/Zeleph25/polaris" target="_blank" rel="noopener noreferrer">Code</a></li>
           </ul>
+          <figure class="research-fig">
+            <a href="articles/polaris/" aria-label="Read the article" title="Read the article">
+<svg class="fig" viewBox="0 0 760 572" role="img" aria-labelledby="home-pol-fig1-title home-pol-fig1-desc" font-size="13">
+  <title id="home-pol-fig1-title">Every protocol is written once and run by two drivers</title>
+  <desc id="home-pol-fig1-desc">Four layers. At the top, the evaluation harness, joined by dashed lines to the two drivers below it: the simulator and the network runner, side by side, with a dashed line between them marking that their inboxes are compared. Below the drivers, the round-machine interface. Below it, four protocols: the lab's compiler, the baseline of n parallel broadcasts, Dolev-Strong and WXSD, with the compiler and the baseline joined to both broadcasts. At the bottom, the two foundation crates, polaris-core and polaris-crypto.</desc>
+  <text class="f-ink" x="24" y="34" font-size="15" font-weight="700">Every protocol is written once and run by two drivers</text>
+  <text class="f-quiet" x="24" y="54" font-size="11.5">Solid lines: code that runs or uses other code. Dashed lines: the harness, and the check that both drivers agree.</text>
+  <rect class="f-band" x="48" y="128" width="700" height="110"/>
+  <text class="f-quiet" x="60" y="146" font-size="11.5">Drivers</text>
+  <rect class="f-band" x="48" y="326" width="700" height="126"/>
+  <text class="f-quiet" x="60" y="446" font-size="11.5">Protocols (polaris-proto)</text>
+  <rect class="f-band" x="48" y="472" width="700" height="86"/>
+  <text class="f-quiet" x="60" y="490" font-size="11.5">Foundations</text>
+  <g class="f-ctl">
+    <path d="M210 116V156"/>
+    <path d="M586 116V156"/>
+    <path d="M360 191H436"/>
+  </g>
+  <g class="f-data">
+    <path d="M210 226V262"/>
+    <path d="M586 226V262"/>
+    <path d="M140 306V356"/>
+    <path d="M312 306V356"/>
+    <path d="M484 306V356"/>
+    <path d="M656 306V356"/>
+    <path d="M140 412V430H656V412"/>
+    <path d="M312 412V430"/>
+    <path d="M484 412V430"/>
+    <path d="M225 452V498"/>
+    <path d="M571 452V498"/>
+  </g>
+  <rect class="f-box" x="60" y="70" width="676" height="46"/>
+  <text class="f-ink" x="398" y="89" text-anchor="middle" font-weight="700">Evaluation harness, in Python</text>
+  <text class="f-quiet" x="398" y="106" text-anchor="middle" font-size="11.5">runs experiment files, checks every run, writes tables and figures</text>
+  <rect class="f-box" x="60" y="156" width="300" height="70"/>
+  <text class="f-ink" x="210" y="178" text-anchor="middle" font-weight="700">Simulator (polaris-sim)</text>
+  <text class="f-quiet" x="210" y="196" text-anchor="middle" font-size="11.5">every node in one process, in lock step</text>
+  <text class="f-quiet" x="210" y="212" text-anchor="middle" font-size="11.5">scripted adversaries, exact counts</text>
+  <rect class="f-box" x="436" y="156" width="300" height="70"/>
+  <text class="f-ink" x="586" y="178" text-anchor="middle" font-weight="700">Network runner (node binary)</text>
+  <text class="f-quiet" x="586" y="196" text-anchor="middle" font-size="11.5">one process per node, authenticated TCP</text>
+  <text class="f-quiet" x="586" y="212" text-anchor="middle" font-size="11.5">wall-clock rounds, late messages counted</text>
+  <text class="f-quiet" x="398" y="183" text-anchor="middle" font-size="11.5">same</text>
+  <text class="f-quiet" x="398" y="207" text-anchor="middle" font-size="11.5">inboxes</text>
+  <rect class="f-box f-main" x="60" y="262" width="676" height="44"/>
+  <text class="f-ink" x="398" y="281" text-anchor="middle" font-weight="700">Round machine</text>
+  <text class="f-ink" x="398" y="298" text-anchor="middle" font-size="11.5">start, end_round(round, inbox), output, halt; no socket, no clock, no randomness</text>
+  <rect class="f-box" x="60" y="356" width="160" height="56"/>
+  <text class="f-ink" x="140" y="378" text-anchor="middle" font-weight="700">The lab's compiler</text>
+  <text class="f-quiet" x="140" y="396" text-anchor="middle" font-size="11.5">and its sub-protocols [1]</text>
+  <rect class="f-box" x="232" y="356" width="160" height="56"/>
+  <text class="f-ink" x="312" y="378" text-anchor="middle" font-weight="700">Baseline</text>
+  <text class="f-quiet" x="312" y="396" text-anchor="middle" font-size="11.5"><tspan font-style="italic">n</tspan> parallel broadcasts</text>
+  <rect class="f-box" x="404" y="356" width="160" height="56"/>
+  <text class="f-ink" x="484" y="378" text-anchor="middle" font-weight="700">Dolev-Strong</text>
+  <text class="f-quiet" x="484" y="396" text-anchor="middle" font-size="11.5"><tspan font-style="italic">t</tspan> + 1 rounds</text>
+  <rect class="f-box" x="576" y="356" width="160" height="56"/>
+  <text class="f-ink" x="656" y="378" text-anchor="middle" font-weight="700">WXSD</text>
+  <text class="f-quiet" x="656" y="396" text-anchor="middle" font-size="11.5">expected constant rounds</text>
+  <text class="f-quiet" x="736" y="446" text-anchor="end" font-size="11.5">the compiler and the baseline run instances of either broadcast</text>
+  <rect class="f-box" x="60" y="498" width="330" height="50"/>
+  <text class="f-ink" x="225" y="518" text-anchor="middle" font-weight="700">polaris-core</text>
+  <text class="f-quiet" x="225" y="536" text-anchor="middle" font-size="11.5">ids, parameters, node sets, encoding, metrics</text>
+  <rect class="f-box" x="406" y="498" width="330" height="50"/>
+  <text class="f-ink" x="571" y="518" text-anchor="middle" font-weight="700">polaris-crypto</text>
+  <text class="f-quiet" x="571" y="536" text-anchor="middle" font-size="11.5">Ed25519, BLS12-381, HMAC PRF, key files</text>
+</svg>
+            </a>
+          </figure>
         </article>
 
-        <article class="entry">
+        <article class="entry with-fig">
           <h3><a href="articles/numalloc-cxl/">NUMAlloc evaluation on CXL-enabled hardware</a></h3>
           <span class="when">Jun 2026 &ndash; Aug 2026</span>
           <p class="meta">Research intern, RS3 Lab, EPFL. With Prof. Sanidhya Kashyap, supervised by Musa Ünal.</p>
@@ -122,127 +215,332 @@
             <li><a href="articles/numalloc-cxl/bekkar-numalloc-cxl-2026.pdf">PDF</a></li>
             <li><a href="https://github.com/Zeleph25/cxl-alloc-benchmarks" target="_blank" rel="noopener noreferrer">Scripts and results</a></li>
           </ul>
-        </article>
-
-        <article class="entry">
-          <h3><a href="https://github.com/polympiads/vNet" target="_blank" rel="noopener noreferrer">vNet: a distributed virtual network for informatics contests</a></h3>
-          <span class="when">Sep 2025 &ndash; Nov 2026</span>
-          <p class="meta">Head of IT, Polympiads. Open source, C++17.</p>
-          <p class="text">Designed and built a distributed virtual network for the informatics contests Polympiads runs at EPFL. Each contestant machine reaches only what the rules allow, and every packet is checked on machines the organizers run, whatever room or VDI pool the machine sits in. Rules change live during the event, every component survives the failure of the others, and the whole setup is generated from one file. Written up as an article.</p>
-          <ul class="links">
-            <li><a href="https://github.com/polympiads/vNet" target="_blank" rel="noopener noreferrer">Code</a></li>
-            <li><a href="https://github.com/polympiads/vNet-benchmarks" target="_blank" rel="noopener noreferrer">Benchmarks</a></li>
-            <li><a href="articles/vnet/">Article</a></li>
-            <li><a href="articles/vnet/bekkar-vnet-2026.pdf">PDF</a></li>
-          </ul>
-          <figure class="photo tall">
-            <picture>
-              <source type="image/webp" srcset="assets/img/photos/hc2-2026-contestants-800.webp 800w, assets/img/photos/hc2-2026-contestants-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
-              <img src="assets/img/photos/hc2-2026-contestants-1600.jpg" srcset="assets/img/photos/hc2-2026-contestants-800.jpg 800w, assets/img/photos/hc2-2026-contestants-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Contestants at their laptops in a lecture hall, the Helvetic Coding Contest 2026 title on the screen behind them">
-            </picture>
-            <figcaption>Contestants of the Helvetic Coding Contest 2026 on the network. Photo: Raphael Di Rollo.</figcaption>
+          <figure class="research-fig">
+            <a href="articles/numalloc-cxl/" aria-label="Read the article" title="Read the article">
+              <img src="articles/numalloc-cxl/images/allocator_comparison_performance_default.png" alt="Bar chart comparing allocator performance on CXL hardware" loading="lazy" decoding="async">
+            </a>
           </figure>
         </article>
       </div>
     </section>
 
-    <section class="section" id="teaching" aria-labelledby="teaching-h">
-      <h2 id="teaching-h">Teaching</h2>
+    <section class="section" id="projects" aria-labelledby="projects-h">
+      <h2 id="projects-h">Selected Projects</h2>
+      <div class="body">
+        <article class="entry with-fig">
+          <h3><a href="articles/mitral-valve/">Mitral valve segmentation in echocardiography videos</a></h3>
+          <span class="when">Dec 2026</span>
+          <p class="meta">Course project, Advanced Machine Learning, ETH Zurich.</p>
+          <p class="text">A two-stage network trained from scratch on 195 labelled frames: one network locates the valve once per video, a second segments it at native resolution from three consecutive frames. Median IoU 0.571 on the held-out test set, against 0.548 for a full-frame U-Net.</p>
+          <ul class="links">
+            <li><a href="articles/mitral-valve/">Read online</a></li>
+          </ul>
+          <figure class="research-fig">
+            <a href="articles/mitral-valve/" aria-label="Read the article" title="Read the article">
+              <img src="articles/mitral-valve/figures/cv-per-fold.png" alt="Median IoU per cross-validation fold for two seeds" loading="lazy" decoding="async">
+            </a>
+          </figure>
+        </article>
+
+        <article class="entry with-fig">
+          <h3><a href="articles/brain-age/">Brain age prediction from MRI-derived features</a></h3>
+          <span class="when">Nov 2026</span>
+          <p class="meta">Team project, Advanced Machine Learning, ETH Zurich. 7th of 180 teams.</p>
+          <p class="text">Found corrupted rows, injected noise columns and repeat scans of the same people from feature correlations alone, then predicted with an ensemble of pretrained TabPFN regressors.</p>
+          <ul class="links">
+            <li><a href="articles/brain-age/">Read online</a></li>
+          </ul>
+          <figure class="research-fig">
+            <a href="articles/brain-age/" aria-label="Read the article" title="Read the article">
+              <img src="articles/brain-age/figures/repeat-scans.png" alt="Repeat scans of one person separate cleanly after removing principal components" loading="lazy" decoding="async">
+            </a>
+          </figure>
+        </article>
+
+        <article class="entry with-fig">
+          <h3><a href="articles/penstock/">Penstock: a policy and approval gateway for AI agents on PostgreSQL</a></h3>
+          <span class="when">Aug 2026 &ndash; present</span>
+          <p class="meta">Personal project, Go.</p>
+          <p class="text">A wire-protocol proxy and MCP server that judges each statement on its meaning against a policy, rehearses writes in an uncommitted transaction and commits them only once a person approves that exact effect; every decision goes to a tamper-evident audit log. The approval protocol is checked in Tamarin and TLA+.</p>
+          <ul class="links">
+            <li><a href="articles/penstock/">Read online</a></li>
+          </ul>
+          <figure class="research-fig">
+            <a href="articles/penstock/" aria-label="Read the article" title="Read the article">
+<svg class="fig" viewBox="0 0 760 580" role="img" aria-labelledby="home-pen-fig1-title home-pen-fig1-desc" font-size="12">
+  <title id="home-pen-fig1-title">A held write, from the agent's statement to its answer</title>
+  <desc id="home-pen-fig1-desc">Four lifelines: Agent, Penstock, PostgreSQL and Approver. The agent sends a write; Penstock parses and decides it, runs it inside an uncommitted transaction, receives the exact row operations, builds a preview and a digest, tells the agent only tables and counts, sends the preview to the approver on a separate channel; the approver approves or refuses; Penstock records the approval, checks the effect still equals the digest, commits or rolls back, records the outcome, and only then answers the agent.</desc>
+  <defs>
+    <marker id="home-pen-pk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="f-tip"/></marker>
+  </defs>
+  <g>
+    <rect class="f-box f-main" x="40" y="14" width="100" height="36"/><text class="f-ink" x="90" y="37" text-anchor="middle" font-weight="700">Agent</text>
+    <rect class="f-box f-main" x="215" y="14" width="110" height="36"/><text class="f-ink" x="270" y="37" text-anchor="middle" font-weight="700">Penstock</text>
+    <rect class="f-box f-main" x="410" y="14" width="120" height="36"/><text class="f-ink" x="470" y="37" text-anchor="middle" font-weight="700">PostgreSQL</text>
+    <rect class="f-box f-main" x="605" y="14" width="110" height="36"/><text class="f-ink" x="660" y="37" text-anchor="middle" font-weight="700">Approver</text>
+  </g>
+  <g class="f-life">
+    <line x1="90" y1="50" x2="90" y2="540"/><line x1="270" y1="50" x2="270" y2="540"/><line x1="470" y1="50" x2="470" y2="540"/><line x1="660" y1="50" x2="660" y2="540"/>
+  </g>
+  <g class="f-msg" marker-end="url(#home-pen-pk-arr)">
+    <line x1="90" y1="80" x2="268" y2="80"/>
+    <line x1="270" y1="150" x2="468" y2="150"/>
+    <line x1="470" y1="180" x2="272" y2="180"/>
+    <line x1="270" y1="250" x2="92" y2="250"/>
+    <line x1="270" y1="282" x2="658" y2="282"/>
+    <line x1="660" y1="354" x2="272" y2="354"/>
+    <line x1="270" y1="426" x2="468" y2="426"/>
+    <line x1="470" y1="454" x2="272" y2="454"/>
+    <line x1="270" y1="522" x2="92" y2="522"/>
+  </g>
+  <g class="f-lbl f-ink" text-anchor="middle">
+    <text x="180" y="75">write statement</text>
+    <text x="370" y="145">run inside a controlled transaction, not committed</text>
+    <text x="370" y="175">the exact row operations, from the change stream</text>
+    <text x="180" y="245">held: tables and counts only</text>
+    <text x="465" y="277">preview and digest, on the approver's own channel</text>
+    <text x="465" y="349">approve this exact effect, or refuse</text>
+    <text x="370" y="421">commit if equal, roll back otherwise</text>
+    <text x="370" y="449">outcome</text>
+    <text x="180" y="517">committed with its counts, or refused with one sentence</text>
+  </g>
+  <g>
+    <rect class="f-box" x="150" y="96" width="240" height="30"/><text class="f-ink" x="270" y="115" text-anchor="middle" font-size="11.5">parse, resolve names, decide: a write</text>
+    <rect class="f-box" x="150" y="198" width="240" height="30"/><text class="f-ink" x="270" y="217" text-anchor="middle" font-size="11.5">build the preview and the digest; hold</text>
+    <rect class="f-box" x="560" y="302" width="200" height="30"/><text class="f-ink" x="660" y="321" text-anchor="middle" font-size="11.5">a person reads the rows and decides</text>
+    <rect class="f-box" x="130" y="372" width="280" height="30"/><text class="f-ink" x="270" y="391" text-anchor="middle" font-size="11.5">record the approval; check the effect equals the digest</text>
+    <rect class="f-box" x="130" y="474" width="280" height="30"/><text class="f-ink" x="270" y="493" text-anchor="middle" font-size="11.5">record the outcome before the agent is answered</text>
+  </g>
+  <text class="f-quiet" x="380" y="566" text-anchor="middle" font-size="11.5">The agent never sees the approval, the digest, the rows or the operator's diagnostics.</text>
+</svg>
+            </a>
+          </figure>
+        </article>
+
+        <article class="entry with-fig">
+          <h3><a href="articles/vnet/">vNet: a distributed virtual network for informatics contests</a></h3>
+          <span class="when">Sep 2025 &ndash; Nov 2026</span>
+          <p class="meta">Built as Head of IT at Polympiads. Open source, C++17.</p>
+          <p class="text">Designed and built a distributed virtual network for the informatics contests Polympiads runs at EPFL. Each contestant machine reaches only what the rules allow, and every packet is checked on machines the organizers run, whatever room or VDI pool the machine sits in. Rules change live during the event, every component survives the failure of the others, and the whole setup is generated from one file. Written up as an article.</p>
+          <ul class="links">
+            <li><a href="https://github.com/polympiads/vNet" target="_blank" rel="noopener noreferrer">Code</a></li>
+            <li><a href="https://github.com/polympiads/vNet-benchmarks" target="_blank" rel="noopener noreferrer">Benchmarks</a></li>
+            <li><a href="articles/vnet/">Read online</a></li>
+            <li><a href="articles/vnet/bekkar-vnet-2026.pdf">PDF</a></li>
+          </ul>
+          <figure class="research-fig">
+            <a href="articles/vnet/" aria-label="Read the article" title="Read the article">
+<svg class="fig" viewBox="0 0 760 460" role="img" aria-labelledby="home-vnet-fig1-title home-vnet-fig1-desc" font-size="13">
+  <title id="home-vnet-fig1-title">Organizer machines decide and check; agents only carry packets</title>
+  <desc id="home-vnet-fig1-desc">A conductor above two switches, and four machines below them. Dashed control links join the conductor to each switch and to all agents. Solid data links join each machine to a switch and the two switches to each other.</desc>
+  <text class="f-ink" x="24" y="34" font-size="15" font-weight="700">Organizer machines decide and check; agents only carry packets</text>
+  <text class="f-quiet" x="24" y="54" font-size="11.5">Solid lines carry packets, dashed lines carry control messages. Every link is mutually authenticated TLS.</text>
+  <rect class="f-band" x="48" y="66" width="700" height="238"/>
+  <text class="f-quiet" x="60" y="84" font-size="11.5">Organizer machines</text>
+  <rect class="f-band" x="48" y="336" width="700" height="100"/>
+  <text class="f-quiet" x="60" y="426" font-size="11.5">Machines in the overlay: contestants, servers, hosts</text>
+  <g class="f-ctl">
+    <path d="M294 164V220"/>
+    <path d="M502 164V220"/>
+    <path d="M60 376H36V120H228"/>
+  </g>
+  <g class="f-data">
+    <path d="M360 256H436"/>
+    <path d="M138.5 348V292"/>
+    <path d="M311.5 348V292"/>
+    <path d="M484.5 348V292"/>
+    <path d="M657.5 348V292"/>
+  </g>
+  <rect class="f-box" x="228" y="76" width="340" height="88"/>
+  <text class="f-ink" x="398" y="100" text-anchor="middle" font-weight="700">Conductor</text>
+  <text class="f-quiet" x="398" y="116" text-anchor="middle" font-size="11.5">admits machines and places them on a switch</text>
+  <text class="f-quiet" x="398" y="132" text-anchor="middle" font-size="11.5">issues join tokens and switch-pair tokens</text>
+  <text class="f-quiet" x="398" y="148" text-anchor="middle" font-size="11.5">publishes routes and sends the config</text>
+  <rect class="f-box f-main" x="60" y="220" width="300" height="72"/>
+  <text class="f-ink" x="210" y="244" text-anchor="middle" font-weight="700">Switch 1</text>
+  <text class="f-ink" x="210" y="260" text-anchor="middle" font-size="11.5">checks source, access list and rate</text>
+  <text class="f-ink" x="210" y="276" text-anchor="middle" font-size="11.5">forwards to machines, peers, internet</text>
+  <rect class="f-box f-main" x="436" y="220" width="300" height="72"/>
+  <text class="f-ink" x="586" y="244" text-anchor="middle" font-weight="700">Switch 2</text>
+  <text class="f-ink" x="586" y="260" text-anchor="middle" font-size="11.5">checks source, access list and rate</text>
+  <text class="f-ink" x="586" y="276" text-anchor="middle" font-size="11.5">forwards to machines, peers, internet</text>
+  <rect class="f-box" x="60" y="348" width="157" height="56"/>
+  <text class="f-ink" x="138.5" y="372" text-anchor="middle" font-weight="700">Contestant c001</text>
+  <text class="f-quiet" x="138.5" y="388" text-anchor="middle" font-size="11.5">agent, TUN 10.0.1.1</text>
+  <rect class="f-box" x="233" y="348" width="157" height="56"/>
+  <text class="f-ink" x="311.5" y="372" text-anchor="middle" font-weight="700">Contestant c002</text>
+  <text class="f-quiet" x="311.5" y="388" text-anchor="middle" font-size="11.5">agent, TUN 10.0.1.2</text>
+  <rect class="f-box" x="406" y="348" width="157" height="56"/>
+  <text class="f-ink" x="484.5" y="372" text-anchor="middle" font-weight="700">Contestant c003</text>
+  <text class="f-quiet" x="484.5" y="388" text-anchor="middle" font-size="11.5">agent, TUN 10.0.1.3</text>
+  <rect class="f-box" x="579" y="348" width="157" height="56"/>
+  <text class="f-ink" x="657.5" y="372" text-anchor="middle" font-weight="700">Game server</text>
+  <text class="f-quiet" x="657.5" y="388" text-anchor="middle" font-size="11.5">agent, TUN 10.0.0.1</text>
+  <text class="f-quiet" x="302" y="196" font-size="11.5">tokens, routes, config</text>
+  <text class="f-quiet" x="510" y="196" font-size="11.5">tokens, routes, config</text>
+  <text class="f-quiet" x="60" y="112" font-size="11.5">all agents: join, control</text>
+  <text class="f-quiet" x="398" y="246" text-anchor="middle" font-size="11.5">packets</text>
+  <text class="f-quiet" x="147" y="324" font-size="11.5">IPv4 packets in TLS</text>
+</svg>
+            </a>
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="leadership" aria-labelledby="leadership-h">
+      <h2 id="leadership-h">Teaching and Leadership</h2>
       <div class="body">
         <article class="entry">
           <h3>Student Assistant <span>Practice of Object-Oriented Programming (CS&#8209;108), EPFL</span></h3>
           <span class="when">Feb 2025 &ndash; Jul 2025</span>
           <p class="text">Student assistant for the first-year object-oriented programming course in Computer Science. Taught Java, object-oriented design and core data structures in exercise sessions, and supported students on ReCHor, the semester-long course project.</p>
         </article>
-      </div>
-    </section>
 
-    <section class="section" id="projects" aria-labelledby="projects-h">
-      <h2 id="projects-h">Projects</h2>
-      <div class="body">
-        <article class="entry">
-          <h3><a href="articles/penstock/">Penstock</a> <span>A policy and approval gateway between AI agents and PostgreSQL</span></h3>
-          <span class="when">Aug 2026 &ndash; present</span>
-          <p class="text">A proxy that speaks PostgreSQL's own protocol and an MCP server, written in Go. Every statement is decided from its meaning against a policy; writes are rehearsed in an uncommitted transaction and committed only once a person approves the exact rows that would change; every decision goes to a tamper-evident audit log. The approval protocol and the journal are checked in Tamarin, the held-write path in TLA+.</p>
-          <ul class="links">
-            <li><a href="articles/penstock/">Article</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3>S4S&#8209;Connect <span>Students 4 Students</span></h3>
-          <p class="text">App used by 1,000+ new students each year during the S4S integration week at EPFL.</p>
-          <ul class="links">
-            <li><a href="https://students4students.ch" target="_blank" rel="noopener noreferrer">students4students.ch</a></li>
-          </ul>
-        </article>
-
-        <article class="entry">
-          <h3>OnePass <span>Android ticketing app</span></h3>
-          <p class="text">Built in a team for EPFL's Software Enterprise course (CS&#8209;311), in Kotlin on a Firebase database. We presented it to a jury of real CEOs in the course's final contest and placed 4th, in a course of 200+ students.</p>
-          <ul class="links">
-            <li><a href="https://github.com/onepass-ch/onepass" target="_blank" rel="noopener noreferrer">Code</a></li>
-          </ul>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="leadership" aria-labelledby="leadership-h">
-      <h2 id="leadership-h">Leadership</h2>
-      <div class="body compact">
         <article class="entry">
           <h3>President <span>Students 4 Students</span></h3>
-          <span class="when">Oct 2025 &ndash; Oct 2026</span>
-          <p class="text">Led Students 4 Students (S4S), the student association that runs EPFL's integration week for 1,000+ incoming first-year students, with classes and workshops held before the semester starts. Managed a core organizing team of 20 and coordinated 100+ volunteer staff to deliver the event.</p>
+          <span class="when">2024 &ndash; 2026</span>
+          <p class="text">Led Students 4 Students (S4S), the student association that runs EPFL's integration week for 1,000+ incoming first-year students, with classes and workshops held before the semester starts. Managed a core organizing team of 20 and coordinated 100+ volunteer staff to deliver the event. Head of IT the year before (2024&ndash;25): built S4S&#8209;Connect, the web app the participants use during the week.</p>
           <figure class="photo gallery">
             <div class="gallery-grid">
-              <picture>
-                <source type="image/webp" srcset="assets/img/photos/s4s-week-2025-800.webp 800w, assets/img/photos/s4s-week-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
-                <img src="assets/img/photos/s4s-week-2025-1600.jpg" srcset="assets/img/photos/s4s-week-2025-800.jpg 800w, assets/img/photos/s4s-week-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1200" loading="lazy" decoding="async" alt="A full lecture hall of first-year students at EPFL during the S4S integration week">
-              </picture>
-              <picture>
-                <source type="image/webp" srcset="assets/img/photos/s4s-registration-2025-800.webp 800w, assets/img/photos/s4s-registration-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
-                <img src="assets/img/photos/s4s-registration-2025-1600.jpg" srcset="assets/img/photos/s4s-registration-2025-800.jpg 800w, assets/img/photos/s4s-registration-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1067" loading="lazy" decoding="async" alt="A long line of first-year students registering on the first day of the S4S week, outside an EPFL building">
-              </picture>
-              <picture>
-                <source type="image/webp" srcset="assets/img/photos/s4s-team-2026-800.webp 800w, assets/img/photos/s4s-team-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 22rem">
-                <img src="assets/img/photos/s4s-team-2026-1600.jpg" srcset="assets/img/photos/s4s-team-2026-800.jpg 800w, assets/img/photos/s4s-team-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 22rem" width="1600" height="1067" loading="lazy" decoding="async" alt="The Students 4 Students organizing team in purple sweaters, by the lake">
-              </picture>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-week-2025-800.webp 800w, assets/img/photos/s4s-week-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-week-2025-1600.jpg" srcset="assets/img/photos/s4s-week-2025-800.jpg 800w, assets/img/photos/s4s-week-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1200" loading="lazy" decoding="async" alt="A full lecture hall of first-year students at EPFL during the S4S week">
+                </picture>
+                <figcaption>The opening of the S4S week</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-registration-2025-800.webp 800w, assets/img/photos/s4s-registration-2025-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-registration-2025-1600.jpg" srcset="assets/img/photos/s4s-registration-2025-800.jpg 800w, assets/img/photos/s4s-registration-2025-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1067" loading="lazy" decoding="async" alt="A long line of first-year students registering on the first day of the S4S week">
+                </picture>
+                <figcaption>Registration on the first day</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-opening-ceremony-800.webp 800w, assets/img/photos/s4s-opening-ceremony-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-opening-ceremony-1600.jpg" srcset="assets/img/photos/s4s-opening-ceremony-800.jpg 800w, assets/img/photos/s4s-opening-ceremony-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar and his co-president at the EPFL lectern during the opening ceremony">
+                </picture>
+                <figcaption>With my co-president at the opening ceremony</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-presidency-2026-800.webp 800w, assets/img/photos/s4s-presidency-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-presidency-2026-1600.jpg" srcset="assets/img/photos/s4s-presidency-2026-800.jpg 800w, assets/img/photos/s4s-presidency-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1066" loading="lazy" decoding="async" alt="Adam Bekkar with Alba and Arthur of the S4S presidency">
+                </picture>
+                <figcaption>The presidency: Arthur (treasurer), Alba (co-president) and me</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-team-2025-president-800.webp 800w, assets/img/photos/s4s-team-2025-president-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-team-2025-president-1600.jpg" srcset="assets/img/photos/s4s-team-2025-president-800.jpg 800w, assets/img/photos/s4s-team-2025-president-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1067" loading="lazy" decoding="async" alt="The S4S 2025 team in purple sweaters, with the President of EPFL">
+                </picture>
+                <figcaption>The 2025 team with Anna Fontcuberta i Morral, President of EPFL</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-team-2026-800.webp 800w, assets/img/photos/s4s-team-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-team-2026-1600.jpg" srcset="assets/img/photos/s4s-team-2026-800.jpg 800w, assets/img/photos/s4s-team-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1067" loading="lazy" decoding="async" alt="The S4S 2026 team on the grass in the evening sun">
+                </picture>
+                <figcaption>The 2026 team</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-team-epfl-sign-800.webp 800w, assets/img/photos/s4s-team-epfl-sign-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-team-epfl-sign-1600.jpg" srcset="assets/img/photos/s4s-team-epfl-sign-800.jpg 800w, assets/img/photos/s4s-team-epfl-sign-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1200" loading="lazy" decoding="async" alt="The S4S team posing on the red EPFL letters">
+                </picture>
+                <figcaption>The team at the EPFL sign</figcaption>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/s4s-helping-student-800.webp 800w, assets/img/photos/s4s-helping-student-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/s4s-helping-student-1600.jpg" srcset="assets/img/photos/s4s-helping-student-800.jpg 800w, assets/img/photos/s4s-helping-student-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1067" loading="lazy" decoding="async" alt="Adam Bekkar helping a student with an AICC I exercise">
+                </picture>
+                <figcaption>Helping a student in the AICC I course</figcaption>
+              </figure>
             </div>
-            <figcaption>The S4S week at EPFL: the opening, registration on the first day, and the team.</figcaption>
+            <figcaption>Students 4 Students at EPFL.</figcaption>
           </figure>
-        </article>
 
-        <article class="entry">
-          <h3>Head of IT <span>Students 4 Students</span></h3>
-          <span class="when">Oct 2024 &ndash; Oct 2025</span>
-          <p class="text">Head of IT of Students 4 Students. Developed S4S&#8209;Connect, the web app the participants use during the integration week.</p>
         </article>
 
         <article class="entry">
           <h3>Head of IT <span>Polympiads</span></h3>
           <span class="when">Sep 2025 &ndash; Aug 2026</span>
           <p class="text">Built and maintained the distributed virtual network used for HC2 and Prologin, each hosting 300+ participants at EPFL.</p>
-          <figure class="photo tall">
-            <picture>
-              <source type="image/webp" srcset="assets/img/photos/hc2-2026-talk-800.webp 800w, assets/img/photos/hc2-2026-talk-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
-              <img src="assets/img/photos/hc2-2026-talk-1600.jpg" srcset="assets/img/photos/hc2-2026-talk-800.jpg 800w, assets/img/photos/hc2-2026-talk-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar speaking with a microphone in a lecture hall at the Helvetic Coding Contest 2026">
-            </picture>
-            <figcaption>At the Helvetic Coding Contest 2026. Photo: Raphael Di Rollo.</figcaption>
+          <figure class="photo gallery">
+            <div class="gallery-grid">
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/hc2-2026-hall-800.webp 800w, assets/img/photos/hc2-2026-hall-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/hc2-2026-hall-1600.jpg" srcset="assets/img/photos/hc2-2026-hall-800.jpg 800w, assets/img/photos/hc2-2026-hall-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1067" loading="lazy" decoding="async" alt="Adam Bekkar addressing a full lecture hall of contestants at HC2">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/hc2-2026-contestants-800.webp 800w, assets/img/photos/hc2-2026-contestants-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/hc2-2026-contestants-1600.jpg" srcset="assets/img/photos/hc2-2026-contestants-800.jpg 800w, assets/img/photos/hc2-2026-contestants-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar at the front of the hall among the contestants">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/hc2-2026-talk-800.webp 800w, assets/img/photos/hc2-2026-talk-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/hc2-2026-talk-1600.jpg" srcset="assets/img/photos/hc2-2026-talk-800.jpg 800w, assets/img/photos/hc2-2026-talk-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar speaking with a microphone in a lecture hall at HC2">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/hc2-2026-welcome-800.webp 800w, assets/img/photos/hc2-2026-welcome-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/hc2-2026-welcome-1600.jpg" srcset="assets/img/photos/hc2-2026-welcome-800.jpg 800w, assets/img/photos/hc2-2026-welcome-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1067" height="1600" loading="lazy" decoding="async" alt="Adam Bekkar on stage under the Helvetic Coding Contest 2026 welcome slide">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/hc2-2026-stage-800.webp 800w, assets/img/photos/hc2-2026-stage-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/hc2-2026-stage-1600.jpg" srcset="assets/img/photos/hc2-2026-stage-800.jpg 800w, assets/img/photos/hc2-2026-stage-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1067" height="1600" loading="lazy" decoding="async" alt="The HC2 2026 lecture hall from above, with the welcome slide on the screen">
+                </picture>
+              </figure>
+            </div>
+            <figcaption>The Helvetic Coding Contest 2026 at EPFL. Photos: Raphael Di Rollo.</figcaption>
           </figure>
+
         </article>
 
         <article class="entry">
           <h3>Organizer <span>Integration Bee</span></h3>
           <span class="when">2025 &ndash; present</span>
           <p class="text">Organized the 2025 Integration Bee at EPFL and the first joint EPFL&ndash;ETH edition in 2026; preparing the 2027 edition with the ETH organizing team.</p>
-          <figure class="photo tall">
-            <picture>
-              <source type="image/webp" srcset="assets/img/photos/integration-bee-2026-800.webp 800w, assets/img/photos/integration-bee-2026-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 34rem">
-              <img src="assets/img/photos/integration-bee-2026-1600.jpg" srcset="assets/img/photos/integration-bee-2026-800.jpg 800w, assets/img/photos/integration-bee-2026-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 34rem" width="898" height="1600" loading="lazy" decoding="async" alt="A contestant writing an integral on a blackboard at the Integration Bee">
-            </picture>
-            <figcaption>The Integration Bee, 2026.</figcaption>
+          <figure class="photo gallery">
+            <div class="gallery-grid">
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/integration-bee-b-800.webp 800w, assets/img/photos/integration-bee-b-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/integration-bee-b-1600.jpg" srcset="assets/img/photos/integration-bee-b-800.jpg 800w, assets/img/photos/integration-bee-b-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="898" loading="lazy" decoding="async" alt="Adam Bekkar at the laptop while a co-organizer speaks">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/integration-bee-c-800.webp 800w, assets/img/photos/integration-bee-c-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/integration-bee-c-1600.jpg" srcset="assets/img/photos/integration-bee-c-800.jpg 800w, assets/img/photos/integration-bee-c-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="898" loading="lazy" decoding="async" alt="Adam Bekkar handing out a prize with a co-organizer">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/integration-bee-a-800.webp 800w, assets/img/photos/integration-bee-a-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/integration-bee-a-1600.jpg" srcset="assets/img/photos/integration-bee-a-800.jpg 800w, assets/img/photos/integration-bee-a-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="898" loading="lazy" decoding="async" alt="Adam Bekkar and a co-organizer in front of a blackboard of integrals">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/integration-bee-group-800.webp 800w, assets/img/photos/integration-bee-group-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/integration-bee-group-1600.jpg" srcset="assets/img/photos/integration-bee-group-800.jpg 800w, assets/img/photos/integration-bee-group-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="898" loading="lazy" decoding="async" alt="The contestants and organizers of the Integration Bee in front of the results screen">
+                </picture>
+              </figure>
+            </div>
+            <figcaption>The Integration Bee.</figcaption>
           </figure>
+
         </article>
 
         <article class="entry">
@@ -252,22 +550,40 @@
         </article>
 
         <article class="entry">
-          <h3>Class Representative <span>EPFL</span></h3>
-          <span class="when">Sep 2025 &ndash; Jul 2026</span>
-          <p class="text">Class Representative for third-year Computer Science bachelor students at EPFL.</p>
+          <h3>Student Representative <span>EPFL</span></h3>
+          <span class="when">2025 &ndash; 2026</span>
+          <p class="text">Class representative for third-year Computer Science, Faculty Council member of the <a href="https://www.epfl.ch/schools/ic/" target="_blank" rel="noopener noreferrer">School of Computer and Communication Sciences</a>, and member of the AGEPoly IT team, which rewrote Trust, the platform campus associations use to borrow equipment, book rooms and manage accreditations.</p>
+          <figure class="photo gallery">
+            <div class="gallery-grid">
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/agepoly-it-dinner-800.webp 800w, assets/img/photos/agepoly-it-dinner-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/agepoly-it-dinner-1600.jpg" srcset="assets/img/photos/agepoly-it-dinner-800.jpg 800w, assets/img/photos/agepoly-it-dinner-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1066" loading="lazy" decoding="async" alt="Adam Bekkar at a long dinner table with the AGEPoly executive committee">
+                </picture>
+              </figure>
+              <figure class="gallery-item">
+                <picture>
+                  <source type="image/webp" srcset="assets/img/photos/agepoly-it-dinner-wide-800.webp 800w, assets/img/photos/agepoly-it-dinner-wide-1600.webp 1600w" sizes="(max-width: 40rem) 100vw, 18rem">
+                  <img src="assets/img/photos/agepoly-it-dinner-wide-1600.jpg" srcset="assets/img/photos/agepoly-it-dinner-wide-800.jpg 800w, assets/img/photos/agepoly-it-dinner-wide-1600.jpg 1600w" sizes="(max-width: 40rem) 100vw, 18rem" width="1600" height="1066" loading="lazy" decoding="async" alt="The AGEPoly executive committee and the EPFL presidency at dinner">
+                </picture>
+              </figure>
+            </div>
+            <figcaption>Dinner of the AGEPoly executive committee, where I was in the IT team, with the EPFL presidency.</figcaption>
+          </figure>
         </article>
+      </div>
+    </section>
 
-        <article class="entry">
-          <h3>Faculty Council Member <span>EPFL</span></h3>
-          <span class="when">Sep 2025 &ndash; Jul 2026</span>
-          <p class="text">Representative of the students of the <a href="https://www.epfl.ch/schools/ic/" target="_blank" rel="noopener noreferrer">School of Computer and Communication Sciences</a> at EPFL within its Faculty Council.</p>
-        </article>
-
-        <article class="entry">
-          <h3>IT Team Member <span>AGEPoly</span></h3>
-          <span class="when">Sep 2025 &ndash; Jul 2026</span>
-          <p class="text">Contributed to Trust, a rewrite of truffe2.agepoly.ch, the platform campus associations use to borrow equipment, book rooms, and manage accreditations.</p>
-        </article>
+    <section class="section" id="skills" aria-labelledby="skills-h">
+      <h2 id="skills-h">Skills</h2>
+      <div class="body">
+        <dl class="skills">
+          <dt>Programming</dt><dd>C/C++, Rust, Go, Python, CUDA, Java, SQL, Scala</dd>
+          <dt>Systems and HPC</dt><dd>Linux, Docker, Kubernetes, PostgreSQL, gRPC, MPI, OpenMP, Slurm, Verilog, RISC-V</dd>
+          <dt>ML and AI</dt><dd>PyTorch, scikit-learn, Hugging Face, TabPFN, LightGBM, CatBoost; LLM agents, MCP</dd>
+          <dt>Verification</dt><dd>Tamarin, TLA+/TLC, Lean 4; fuzzing, property-based and differential testing</dd>
+          <dt>Languages</dt><dd>French (native), Arabic (native), English (C1), German (beginner)</dd>
+        </dl>
       </div>
     </section>
 
